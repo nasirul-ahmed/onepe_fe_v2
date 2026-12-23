@@ -1,6 +1,5 @@
+import { BOTTOM_NAVIGATION_HEIGHT } from "./bottomNavigation";
 import type { ThemeComponents } from "./types";
-
-const BOTTOM_NAVIGATION_HEIGHT = 60;
 
 export const snackbarOverrides: ThemeComponents = {
   MuiSnackbar: {

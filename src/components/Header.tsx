@@ -1,86 +1,59 @@
 "use client";
 
-import { ArrowLeft, Bell, type LucideIcon, Moon, Search, Sun } from "lucide-react";
+import AppBar from "@mui/material/AppBar";
+import IconButton from "@mui/material/IconButton";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
+import { ArrowLeft, Bell, Moon, Search, Sun } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { RouteUtils, ROUTE_PATHS } from "@/config/routes";
+import { ROUTE_PATHS, RouteUtils } from "@/config/routes";
 import { useNavigation } from "@/hooks/useNavigate";
 import { useTheme } from "@/hooks/useTheme";
 
-interface HeaderActionProps {
-  icon: LucideIcon;
-  label: string;
-  onClick: () => void;
-}
+/** Search, theme and notifications: shown on the main tabs only, so inner pages have room for their title. */
+function HeaderActions() {
+  const { navigate } = useNavigation();
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
+  const ThemeIcon = isDark ? Sun : Moon;
 
-/** A 32px circle inside a 44px touch target. */
-function HeaderAction({ icon: Icon, label, onClick }: HeaderActionProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-primary"
-    >
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-on-surface-variant">
-        <Icon size={16} aria-hidden="true" />
-      </span>
-    </button>
+    <>
+      <IconButton aria-label="Search" onClick={() => navigate(ROUTE_PATHS.SEARCH)}>
+        <Search size={20} aria-hidden="true" />
+      </IconButton>
+      <IconButton aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"} onClick={toggleTheme}>
+        <ThemeIcon size={20} aria-hidden="true" />
+      </IconButton>
+      <IconButton aria-label="Notifications" onClick={() => navigate(ROUTE_PATHS.NOTIFICATIONS)}>
+        <Bell size={20} aria-hidden="true" />
+      </IconButton>
+    </>
   );
 }
 
-const Header = () => {
-  const { navigate, goBack } = useNavigation();
+export default function Header() {
+  const { goBack } = useNavigation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { theme, mounted, toggleTheme } = useTheme();
-
-  // The theme is only known in the browser, so the header waits for it.
-  if (!mounted || pathname === "/") return null;
-
-  const isDark = theme === "dark";
 
   return (
-    <nav
-      aria-label="Page"
-      className="shrink-0 border-b border-outline-variant bg-background pt-[env(safe-area-inset-top)]"
-    >
-      <div className="flex min-h-14 items-center justify-between gap-2 px-2">
-        <div className="flex min-w-0 flex-1 items-center">
-          {RouteUtils.requiresBackButton(pathname) && (
-            <button
-              type="button"
-              onClick={goBack}
-              aria-label="Go back"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <ArrowLeft size={20} aria-hidden="true" />
-            </button>
-          )}
-          {pathname === ROUTE_PATHS.HOME ? (
-            <h1 className="px-2 pt-3 font-rocky text-xs font-bold leading-none text-on-surface">Onepe</h1>
-          ) : (
-            <h1 className="truncate px-2 text-base font-semibold text-on-surface sm:text-lg">
-              {RouteUtils.getRouteName(pathname, searchParams)}
-            </h1>
-          )}
-        </div>
-
-        <div className="flex shrink-0 items-center">
-          <HeaderAction icon={Search} label="Search" onClick={() => navigate(ROUTE_PATHS.SEARCH)} />
-          <HeaderAction
-            icon={isDark ? Sun : Moon}
-            label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-            onClick={toggleTheme}
-          />
-          <HeaderAction
-            icon={Bell}
-            label="Notifications"
-            onClick={() => navigate(ROUTE_PATHS.NOTIFICATIONS)}
-          />
-        </div>
-      </div>
-    </nav>
+    <AppBar>
+      <Toolbar disableGutters sx={{ px: 1 }}>
+        {RouteUtils.requiresBackButton(pathname) && (
+          <IconButton aria-label="Go back" color="inherit" onClick={goBack}>
+            <ArrowLeft size={20} aria-hidden="true" />
+          </IconButton>
+        )}
+        {pathname === ROUTE_PATHS.HOME ? (
+          <h1 className="flex-1 px-2 pt-3 font-rocky text-xs font-bold leading-none">Onepe</h1>
+        ) : (
+          <Typography variant="h4" component="h1" noWrap sx={{ flex: 1, px: 1 }}>
+            {RouteUtils.getRouteName(pathname, searchParams)}
+          </Typography>
+        )}
+        {RouteUtils.isBottomTab(pathname) && <HeaderActions />}
+      </Toolbar>
+    </AppBar>
   );
-};
-
-export default Header;
+}

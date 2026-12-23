@@ -24,6 +24,9 @@ export function useNavigation() {
   const navigate = (to: string) => {
     if (isNavigating.current) return;
 
+    // Already there: nothing would change, so the lock below would never be released.
+    if (to === currentFullUrl) return;
+
     const resolved = RouteUtils.resolve(to);
     if (!resolved) return;
 
@@ -49,16 +52,15 @@ export function useNavigation() {
     if (isNavigating.current) return;
 
     const { pop } = useNavigationStore.getState();
-    const previous = pop();
+    let previous = pop();
+    while (previous === currentFullUrl) previous = pop();
+
+    // With no history (a deep link or reload) go to the parent page.
+    const target = previous ?? RouteUtils.getParentPath(pathname);
+    if (target === currentFullUrl) return;
 
     isNavigating.current = true;
-
-    if (previous) {
-      router.replace(previous);
-    } else {
-      // Fallback to parent if history is empty
-      router.replace(RouteUtils.getParentPath(pathname));
-    }
+    router.replace(target);
   };
 
   return { navigate, goBack };

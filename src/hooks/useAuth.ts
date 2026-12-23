@@ -19,6 +19,8 @@ interface VerifyOtpResponse {
 export function useRequestOtp() {
   return useMutation({
     mutationFn: (phone: string) => requestOtp(phone),
+    // By default React Query waits for a connection, leaving a spinner instead of an error.
+    networkMode: "always",
   });
 }
 
@@ -29,6 +31,7 @@ export function useVerifyOtp() {
   return useMutation({
     mutationFn: ({ phone, otp }: { phone: string; otp: string }) =>
       verifyOtp(phone, otp),
+    networkMode: "always",
     onSuccess: (response: AxiosResponse<VerifyOtpResponse>) => {
       const { accessToken, user } = response.data;
 

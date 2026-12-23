@@ -12,13 +12,15 @@ import config from "@/config/config.json";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useAndroidBackHandler } from "@/hooks/useAndroindBackHandler";
 import { useNavigation } from "@/hooks/useNavigate";
+import { cn } from "@/lib/utils";
 import styles from "@/styles/components/appLayout.module.css";
 
 const SPLASH_SHOWN_KEY = "splash_shown";
 
 const AppLayout = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
-  const dontShowNavs = config.dontShowNavsOn.includes(pathname);
+  // "/" only redirects to Home, so it gets no bars either.
+  const showBars = pathname !== "/" && !config.dontShowNavsOn.includes(pathname);
   const [showSplash, setShowSplash] = React.useState(true);
   const { navigate } = useNavigation();
 
@@ -41,13 +43,13 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <div className={styles.appLayout} data-auth-page={dontShowNavs}>
-      <Header />
-      <div className={styles.scrollableContent}>{children}</div>
+    <div className={styles.appLayout}>
+      {showBars && <Header />}
+      <div className={cn(styles.page, !showBars && styles.pageWithoutBars)}>{children}</div>
+      {showBars && <Footer />}
       <BottomSheet />
       <ModalContainer />
       <AppSnackbar />
-      <Footer />
     </div>
   );
 };

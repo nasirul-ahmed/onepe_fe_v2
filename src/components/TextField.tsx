@@ -64,6 +64,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
     return (
       <MuiTextField
         id={name}
+        name={name}
         inputRef={ref}
         type={isPassword && showPassword ? "text" : type}
         label={label}
@@ -76,6 +77,8 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
           // Always raised, so the placeholder stays visible.
           inputLabel: { shrink: true },
           htmlInput: { className, ...inputProps },
+          // Read out when it appears, even if focus is already in the field.
+          formHelperText: { role: error ? "alert" : undefined },
           input: {
             startAdornment: startAdornment && <InputAdornment position="start">{startAdornment}</InputAdornment>,
             endAdornment: (isPassword || endAdornment || error) && (

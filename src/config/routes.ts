@@ -1,4 +1,5 @@
 import { match, compile } from "path-to-regexp";
+import config from "./config.json";
 
 export interface RouteConfig {
   path: string;
@@ -154,8 +155,11 @@ export class RouteUtils {
       if (slug === "recharge") {
         if (step === "plans") return "Select Plan";
         if (step === "confirm") return "Confirm Payment";
-        return "Mobile Recharge";
+        if (step === "recharge-status") return "Recharge Status";
       }
+
+      const service = config.appServices.find((item) => item.slug === slug);
+      if (service) return service.name;
     }
 
     return resolved?.config.name || "OnePe";

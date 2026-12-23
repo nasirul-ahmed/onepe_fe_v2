@@ -8,9 +8,8 @@ export const useTheme = () => {
   const theme: "light" | "dark" = colorScheme === "dark" ? "dark" : "light";
 
   return {
-    /** What is on screen. "light" until `mounted`, because the server can't know the user's choice. */
+    /** What is on screen. "light" during the first render, because the server can't know the user's choice. */
     theme,
-    mounted: colorScheme !== undefined,
     /** Saves the choice on this device. "system" follows the device setting. */
     setTheme: setMode,
     toggleTheme: () => setMode(theme === "dark" ? "light" : "dark"),

@@ -27,7 +27,7 @@ npm run dev                 # http://localhost:3000
 
 | Route | What it does |
 |---|---|
-| `/login`, `/select-language` | Phone and OTP sign-in. Languages: "coming soon" page |
+| `/login`, `/select-language` | Phone and OTP sign-in, with a 30-second wait between codes. Error texts are in `lib/otpErrors.ts`. Languages: "coming soon" page |
 | `/home` | Banners, wallet balance, services, recent transactions |
 | `/home/wallet-topup` | Add money (₹1–₹50,000) and top-up history |
 | `/transactions` | Wallet history with search and status filters. Both apply to the transactions loaded so far |
@@ -77,6 +77,9 @@ MUI v7 is the design system. The shared components use it. Screens still use Tai
 **Navigation**
 - Use `useNavigation()`. It ignores paths that aren't in `config/routes.ts`, so add new routes there first.
 - Bottom tabs need `isBottomTabRoute: true` and an entry in `components/Footer.tsx`.
+- The header shows search, theme and notifications on the four tabs only. Other pages get a back button and the full width for their title, which comes from `RouteUtils.getRouteName`.
+- Back follows the steps taken in the app; after a deep link or reload it goes to the route's `parentRoute`. Opening a tab clears the steps.
+- Pages listed in `dontShowNavsOn` in `config/config.json` have no header or bottom bar, so they need their own `h1`.
 
 **UI**
 - Every request needs loading, empty and error states: use `SkeletonList`, `EmptyState` and `ErrorState`.

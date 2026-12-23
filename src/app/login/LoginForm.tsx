@@ -1,14 +1,21 @@
 "use client";
-import { useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { ChevronDown, ChevronLeft } from "lucide-react";
 import TextField from "@/components/TextField";
 import Button from "@/components/Button";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useRequestOtp, useVerifyOtp } from "@/hooks/useAuth";
+import { useCountdown } from "@/hooks/useCountdown";
+import { getRequestOtpMessage, getVerifyOtpMessage } from "@/lib/otpErrors";
 import styles from "@/styles/pages/login.module.css";
 import { useNavigation } from "@/hooks/useNavigate";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
+
+const PHONE_LENGTH = 10;
+const OTP_LENGTH = 6;
+/** Stops repeated taps from using up the server's limit of 5 codes in 5 minutes. */
+const RESEND_WAIT_SECONDS = 30;
 
 export function LoginForm() {
   const { navigate } = useNavigation();
@@ -17,19 +24,80 @@ export function LoginForm() {
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"phone" | "otp">("phone");
 
-  const { mutate: requestOtp, isPending: isRequesting } = useRequestOtp();
-  const { mutate: verifyOtp, isPending: isVerifying } = useVerifyOtp();
+  const inputRef = useRef<HTMLInputElement>(null);
+  // A second Enter or tap can arrive before `isBusy` is rendered, and each code check uses up one of 5 tries.
+  const isLocked = useRef(false);
+  const { secondsLeft: resendWait, start: startResendWait } = useCountdown();
 
-  const handleRequestOtp = () => {
-    if (phone.length < 10) return showSnackbar("Enter a 10-digit phone number");
-    requestOtp(phone, { onSuccess: () => setStep("otp") });
+  const otpRequest = useRequestOtp();
+  const verification = useVerifyOtp();
+
+  // Still busy after success, until Home opens, so the used code can't be sent twice.
+  const isVerifying = verification.isPending || verification.isSuccess;
+  const isBusy = otpRequest.isPending || isVerifying;
+  const isComplete = step === "phone" ? phone.length === PHONE_LENGTH : otp.length === OTP_LENGTH;
+
+  const errorMessage = verification.error
+    ? getVerifyOtpMessage(verification.error)
+    : otpRequest.error
+      ? getRequestOtpMessage(otpRequest.error)
+      : undefined;
+
+  const clearErrors = () => {
+    // Only failed requests: resetting one in progress would drop its result.
+    if (otpRequest.isError) otpRequest.reset();
+    if (verification.isError) verification.reset();
   };
 
-  const handleVerifyOtp = () => {
-    verifyOtp({ phone, otp }, { onSuccess: () => navigate(ROUTE_PATHS.HOME) });
+  const focusInput = () => inputRef.current?.focus();
+
+  const sendCode = () => {
+    if (isLocked.current) return;
+    isLocked.current = true;
+    clearErrors();
+    otpRequest.mutate(phone, {
+      onSuccess: () => {
+        if (step === "otp") showSnackbar("New code sent");
+        setOtp("");
+        setStep("otp");
+        startResendWait(RESEND_WAIT_SECONDS);
+        focusInput();
+      },
+      onError: focusInput,
+      onSettled: () => {
+        isLocked.current = false;
+      },
+    });
   };
 
-  const isLoading = isRequesting || isVerifying;
+  const verifyCode = () => {
+    if (isLocked.current) return;
+    isLocked.current = true;
+    clearErrors();
+    verification.mutate(
+      { phone, otp },
+      {
+        onSuccess: () => navigate(ROUTE_PATHS.HOME),
+        onError: () => {
+          isLocked.current = false;
+          focusInput();
+        },
+      },
+    );
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (isBusy || !isComplete) return;
+    if (step === "phone") sendCode();
+    else verifyCode();
+  };
+
+  const backToPhone = () => {
+    clearErrors();
+    setOtp("");
+    setStep("phone");
+  };
 
   const onSelectLanguage = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -37,11 +105,12 @@ export function LoginForm() {
   };
 
   return (
-    <div className={styles.container}>
+    <form className={styles.container} onSubmit={handleSubmit} noValidate>
       <div className={styles.header}>
-        <div className={cn(styles.logo, 'font-rocky text-sm mt-4')}>Onepe</div>
+        <h1 className={cn(styles.logo, 'font-rocky text-sm mt-4')}>Onepe</h1>
         <div className={styles.headerActions}>
           <button
+            type="button"
             className={styles.langButton}
             onClick={(e) => onSelectLanguage(e)}
           >
@@ -62,11 +131,13 @@ export function LoginForm() {
       {step === "otp" && (
         <div className={styles.backSection}>
           <button
+            type="button"
             className={styles.backButton}
-            onClick={() => setStep("phone")}
+            onClick={backToPhone}
+            disabled={isBusy}
           >
             <ChevronLeft size={24} />
-            <h1>Back</h1>
+            <span>Back</span>
           </button>
         </div>
       )}
@@ -76,34 +147,52 @@ export function LoginForm() {
         <div className={styles.inputGroup}>
           {step === "phone" ? (
             <TextField
+              key="phone"
+              ref={inputRef}
               name="phone"
               type="tel"
               inputMode="numeric"
               autoComplete="tel-national"
               label="Phone number"
               value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => {
+                clearErrors();
+                setPhone(e.target.value.replace(/\D/g, ""));
+              }}
+              error={errorMessage}
+              readOnly={isBusy}
               placeholder="00000 00000"
-              maxLength={10}
+              maxLength={PHONE_LENGTH}
               startAdornment="+91"
             />
           ) : (
             <TextField
+              key="otp"
+              ref={inputRef}
+              autoFocus
               label="Enter OTP"
               name="otp"
               inputMode="numeric"
               autoComplete="one-time-code"
               className="text-center tracking-[0.5em] text-xl"
               value={otp}
-              onChange={(e) => setOtp(e.target.value)}
+              onChange={(e) => {
+                clearErrors();
+                // Trimmed here, not with maxLength, so pasting "123 456" keeps all six digits.
+                setOtp(e.target.value.replace(/\D/g, "").slice(0, OTP_LENGTH));
+              }}
               placeholder="••••••"
-              maxLength={6}
+              error={errorMessage}
+              helperText={`Enter the ${OTP_LENGTH}-digit code sent to +91 ${phone}`}
+              readOnly={isBusy}
             />
           )}
 
           {step === "otp" && (
             <div className={styles.resendBtn}>
-              <button onClick={handleRequestOtp}>Resend OTP?</button>
+              <button type="button" onClick={sendCode} disabled={isBusy || resendWait > 0}>
+                {resendWait > 0 ? `Resend OTP in ${resendWait}s` : "Resend OTP"}
+              </button>
             </div>
           )}
         </div>
@@ -115,18 +204,8 @@ export function LoginForm() {
           Standard carrier rates may apply for SMS. We never share your data.
         </p>
 
-        <Button
-          onClick={step === "phone" ? handleRequestOtp : handleVerifyOtp}
-          disabled={
-            isLoading || (step === "phone" ? phone.length < 10 : otp.length < 4)
-          }
-          className={styles.submitBtn}
-        >
-          {isLoading
-            ? "Processing..."
-            : step === "phone"
-              ? "Proceed Securely"
-              : "Done"}
+        <Button type="submit" variant="primary" size="lg" fullWidth loading={isBusy} disabled={!isComplete}>
+          {step === "phone" ? "Proceed Securely" : "Done"}
         </Button>
 
         <p className={styles.policyText}>
@@ -134,6 +213,6 @@ export function LoginForm() {
           By proceeding, you agree to our Terms & Conditions and Privacy Policy
         </p>
       </div>
-    </div>
+    </form>
   );
 }

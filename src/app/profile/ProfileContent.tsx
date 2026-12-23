@@ -88,7 +88,7 @@ export default function ProfileContent() {
                 <ProfileIcon5 />
               </div>
               <div className={styles.userDetails}>
-                <h1 className={styles.userName}>{fullName}</h1>
+                <h2 className={styles.userName}>{fullName}</h2>
               </div>
             </div>
           </div>
