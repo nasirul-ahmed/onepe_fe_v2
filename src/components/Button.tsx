@@ -1,116 +1,48 @@
 "use client";
 
-import React, { ButtonHTMLAttributes, forwardRef, useMemo } from "react";
-import { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
-import styles from "@/styles/components/button.module.css";
+import { type ButtonHTMLAttributes, forwardRef } from "react";
+import MuiButton, { type ButtonProps as MuiButtonProps } from "@mui/material/Button";
+import type { LucideIcon } from "lucide-react";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> {
+  /** Leave out for a plain button styled with `className`. */
   variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
   size?: "xs" | "sm" | "md" | "lg" | "xl";
+  /** Shows a spinner in place of the content and blocks clicks. */
   loading?: boolean;
   icon?: LucideIcon;
   iconPosition?: "left" | "right";
   fullWidth?: boolean;
-  showLoader?: boolean;
 }
 
+const VARIANT_PROPS: Record<
+  NonNullable<ButtonProps["variant"]>,
+  Pick<MuiButtonProps, "variant" | "color">
+> = {
+  primary: { variant: "contained", color: "primary" },
+  secondary: { variant: "contained", color: "secondary" },
+  outline: { variant: "outlined", color: "primary" },
+  ghost: { variant: "text", color: "inherit" },
+  danger: { variant: "contained", color: "error" },
+};
+
+const SIZES = { xs: "small", sm: "small", md: "medium", lg: "large", xl: "large" } as const;
+
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      children,
-      variant,
-      size = "md",
-      loading = false,
-      icon: Icon,
-      iconPosition = "left",
-      fullWidth = false,
-      className = "",
-      disabled,
-      onClick,
-      ...props
-    },
-    ref,
-  ) => {
-    // const [isLoading, setIsLoading] = React.useState(buttonLoading);
-    // Memoize class construction value to prevent unnecessary recalculations
-    const buttonClasses = useMemo(() => {
-      const getVariantClass = () => {
-        switch (variant) {
-          case "primary":
-            return styles.buttonPrimary;
-          case "secondary":
-            return styles.buttonSecondary;
-          case "outline":
-            return styles.buttonOutline;
-          case "ghost":
-            return styles.buttonGhost;
-          case "danger":
-            return styles.buttonDanger;
-          default:
-            return null;
-        }
-      };
-
-      const getSizeClass = () => {
-        switch (size) {
-          case "xs":
-            return styles.sizeXs;
-          case "sm":
-            return styles.sizeSm;
-          case "lg":
-            return styles.sizeLg;
-          case "xl":
-            return styles.sizeXl;
-          default:
-            return styles.sizeMd;
-        }
-      };
-
-      const classes = cn(
-        styles.buttonBase,
-        getVariantClass(),
-        getSizeClass(),
-        fullWidth && styles.fullWidth,
-        className,
-      );
-      return classes;
-    }, [variant, size, fullWidth, className]);
-
-    // const loading = isLoading || buttonLoading;
-
-    // Determine if we should show left/right icons
-    const showLeftIcon = Icon && iconPosition === "left" && !loading;
-    const showRightIcon = Icon && iconPosition === "right" && !loading;
-
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (loading || disabled) {
-        e?.preventDefault();
-        return;
-      }
-      onClick?.(e);
-    };
+  ({ variant = "ghost", size = "md", icon: Icon, iconPosition = "left", children, ...props }, ref) => {
+    const icon = Icon && <Icon size={18} aria-hidden="true" />;
 
     return (
-      <button
+      <MuiButton
         ref={ref}
-        className={buttonClasses}
-        disabled={disabled || loading}
-        aria-busy={loading}
-        onClick={handleClick}
+        size={SIZES[size]}
+        startIcon={iconPosition === "left" ? icon : undefined}
+        endIcon={iconPosition === "right" ? icon : undefined}
+        {...VARIANT_PROPS[variant]}
         {...props}
       >
-        {loading && props?.showLoader && (
-          <span className={styles.loadingSpinner} aria-hidden="true" />
-        )}
-        {showLeftIcon && (
-          <Icon className={styles.iconLeft} aria-hidden="true" />
-        )}
         {children}
-        {showRightIcon && (
-          <Icon className={styles.iconRight} aria-hidden="true" />
-        )}
-      </button>
+      </MuiButton>
     );
   },
 );

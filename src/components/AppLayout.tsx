@@ -7,6 +7,7 @@ import Footer from "./Footer";
 import SplashScreen from "./SplashScreen";
 import { BottomSheet } from "./BottomSheet";
 import ModalContainer from "./ModalContainer";
+import AppSnackbar from "./AppSnackbar";
 import config from "@/config/config.json";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useAndroidBackHandler } from "@/hooks/useAndroindBackHandler";
@@ -45,6 +46,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
       <div className={styles.scrollableContent}>{children}</div>
       <BottomSheet />
       <ModalContainer />
+      <AppSnackbar />
       <Footer />
     </div>
   );

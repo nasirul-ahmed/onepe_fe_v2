@@ -9,6 +9,9 @@ import { useAppStore } from "@/store/app-store";
 import { useNavigationStore } from "@/store/navigation-store";
 import { useNavigation } from "@/hooks/useNavigate";
 
+/** A second back press within this time closes the app. */
+const EXIT_CONFIRM_MS = 2000;
+
 export function useAndroidBackHandler() {
   const pathname = usePathname();
   const { goBack } = useNavigation();
@@ -53,15 +56,14 @@ export function useAndroidBackHandler() {
       if (pathname === "/home") {
         const now = Date.now();
 
-        if (now - lastBackPress.current < 2000) {
+        if (now - lastBackPress.current < EXIT_CONFIRM_MS) {
           App.exitApp();
           return;
         }
 
         lastBackPress.current = now;
 
-        // Replace with your toast system
-        console.log("Press back again to exit");
+        appStore.showSnackbar("Press back again to exit", EXIT_CONFIRM_MS);
 
         return;
       }

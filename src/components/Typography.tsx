@@ -1,174 +1,50 @@
 "use client";
 
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { type ElementType, type HTMLAttributes, forwardRef } from "react";
+import MuiTypography, { type TypographyProps as MuiTypographyProps } from "@mui/material/Typography";
 
-const typographyVariants = cva("", {
-  variants: {
-    variant: {
-      h1: "text-4xl font-extrabold tracking-tight lg:text-5xl",
-      h2: "text-3xl font-semibold tracking-tight first:mt-0",
-      h3: "text-2xl font-semibold tracking-tight",
-      h4: "text-xl font-semibold tracking-tight",
-      h5: "text-lg font-semibold tracking-tight",
-      h6: "text-base font-semibold tracking-tight",
-      p: "text-sm",
-      lead: "text-xl text-muted-foreground",
-      large: "text-lg font-semibold",
-      medium: "text-md font-semibold",
-      small: "text-sm font-medium leading-none",
-      muted: "text-sm text-muted-foreground",
-      code: "relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold",
-      blockquote: "mt-6 border-l-2 pl-6 italic",
-      list: "my-6 ml-6 list-disc [&>li]:mt-2",
-      inlineCode:
-        "relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold",
-      description: "text-sm text-muted-foreground",
-    },
-    align: {
-      left: "text-left",
-      center: "text-center",
-      right: "text-right",
-      justify: "text-justify",
-    },
-    weight: {
-      thin: "font-thin",
-      light: "font-light",
-      normal: "font-normal",
-      medium: "font-medium",
-      semibold: "font-semibold",
-      bold: "font-bold",
-      extrabold: "font-extrabold",
-      black: "font-black",
-    },
-    transform: {
-      uppercase: "uppercase",
-      lowercase: "lowercase",
-      capitalize: "capitalize",
-      normalcase: "normal-case",
-    },
-    textColor: {
-      default: "text-foreground",
-      muted: "text-muted-foreground",
-      primary: "text-[var(--color-primary)]",
-      secondary: "text-[var(--color-secondary)]",
-      destructive: "text-destructive",
-      accent: "text-accent-foreground",
-      success: "text-success",
-      warning: "text-yellow-600 dark:text-yellow-500",
-    },
-  },
-  defaultVariants: {
-    variant: "p",
-    align: "left",
-    weight: "normal",
-    transform: "normalcase",
-    textColor: "default",
-  },
-});
+type HeadingVariant = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 
-export interface TypographyProps
-  extends
-    Omit<React.HTMLAttributes<HTMLElement>, "color">,
-    VariantProps<typeof typographyVariants> {
-  asChild?: boolean;
-  as?: keyof React.JSX.IntrinsicElements;
-  color?: VariantProps<typeof typographyVariants>["textColor"];
-  children?: React.ReactNode;
+export interface TypographyProps extends Omit<HTMLAttributes<HTMLElement>, "color"> {
+  /** `p` is body text, `medium` is larger and emphasised, `small` is a label, `amount` is money. */
+  variant?: HeadingVariant | "p" | "medium" | "small" | "muted" | "amount";
+  weight?: "normal" | "medium" | "semibold" | "bold" | "extrabold";
+  textColor?: "default" | "muted" | "primary" | "success";
+  /** The HTML element, when it should differ from the variant's own. */
+  as?: ElementType;
 }
 
-const Typography = React.forwardRef<HTMLElement, TypographyProps>(
-  (
-    {
-      className,
-      variant,
-      align,
-      weight,
-      transform,
-      color,
-      textColor,
-      as,
-      asChild,
-      children,
-      ...props
-    },
-    ref,
-  ) => {
-    let Component: keyof React.JSX.IntrinsicElements;
+const VARIANTS = {
+  p: "body2",
+  medium: "subtitle1",
+  small: "subtitle2",
+  muted: "body2",
+} as const;
 
-    if (as) {
-      Component = as;
-    } else {
-      switch (variant) {
-        case "h1":
-          Component = "h1";
-          break;
-        case "h2":
-          Component = "h2";
-          break;
-        case "h3":
-          Component = "h3";
-          break;
-        case "h4":
-          Component = "h4";
-          break;
-        case "h5":
-          Component = "h5";
-          break;
-        case "h6":
-          Component = "h6";
-          break;
-        case "lead":
-        case "large":
-        case "small":
-        case "muted":
-        case "description":
-          Component = "p";
-          break;
-        case "code":
-        case "inlineCode":
-          Component = "code";
-          break;
-        case "blockquote":
-          Component = "blockquote";
-          break;
-        case "list":
-          Component = "ul";
-          break;
-        default:
-          Component = "p";
-          break;
-      }
-    }
+const WEIGHTS = { normal: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800 } as const;
 
-    if (asChild) {
-      Component = "div";
-    }
+const COLORS = {
+  default: undefined, // inherit, so text inside buttons and coloured panels stays readable
+  muted: "textSecondary",
+  primary: "primary",
+  success: "success",
+} as const satisfies Record<string, MuiTypographyProps["color"]>;
 
-    const finalTextColor = color || textColor;
+const isHeading = (variant: string): variant is HeadingVariant => /^h[1-6]$/.test(variant);
 
-    return React.createElement(
-      Component,
-      {
-        className: cn(
-          typographyVariants({
-            variant,
-            align,
-            weight,
-            transform,
-            textColor: finalTextColor,
-          }),
-          className,
-        ),
-        ref,
-        ...props,
-      },
-      children,
-    );
-  },
+const Typography = forwardRef<HTMLElement, TypographyProps>(
+  ({ variant = "p", weight, textColor, as, ...props }, ref) => (
+    <MuiTypography
+      ref={ref}
+      variant={isHeading(variant) || variant === "amount" ? variant : VARIANTS[variant]}
+      component={as ?? (isHeading(variant) ? variant : "p")}
+      color={COLORS[textColor ?? (variant === "muted" ? "muted" : "default")]}
+      sx={weight && { fontWeight: WEIGHTS[weight] }}
+      {...props}
+    />
+  ),
 );
 
 Typography.displayName = "Typography";
 
-export { Typography, typographyVariants };
+export { Typography };

@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from "react";
 import { ChevronRight, Clock, Search, Trash2, X } from "lucide-react";
 import ErrorState from "@/components/ErrorState";
 import SkeletonList from "@/components/SkeletonList";
+import EmptyState from "@/components/EmptyState";
+import ServiceIcon from "@/components/ServiceIcon";
 import ROUTES, { RouteUtils } from "@/config/routes";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useNavigation } from "@/hooks/useNavigate";
@@ -44,7 +46,7 @@ function ServiceRow({ service, onOpen }: ServiceRowProps) {
     <li>
       <button type="button" className={styles.row} onClick={() => onOpen(service)}>
         <span className={styles.rowIcon} aria-hidden="true">
-          {service.icon}
+          <ServiceIcon slug={service.slug} size={20} />
         </span>
         <span className={styles.rowLabel}>{service.name}</span>
         <ChevronRight size={18} className={styles.rowChevron} aria-hidden="true" />
@@ -114,10 +116,7 @@ export default function SearchClient({ suggestedSlugs }: { suggestedSlugs: strin
       );
     }
     return (
-      <div className={styles.noResults}>
-        <Search size={28} aria-hidden="true" />
-        <p>No services match &ldquo;{query}&rdquo;.</p>
-      </div>
+      <EmptyState icon={Search} message={<>No services match &ldquo;{query}&rdquo;.</>} />
     );
   };
 

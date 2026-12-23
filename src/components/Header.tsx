@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useTheme } from "next-themes";
 import { ArrowLeft, Bell, type LucideIcon, Moon, Search, Sun } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { RouteUtils, ROUTE_PATHS } from "@/config/routes";
 import { useNavigation } from "@/hooks/useNavigate";
+import { useTheme } from "@/hooks/useTheme";
 
 interface HeaderActionProps {
   icon: LucideIcon;
@@ -33,15 +32,12 @@ const Header = () => {
   const { navigate, goBack } = useNavigation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [mounted, setMounted] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, mounted, toggleTheme } = useTheme();
 
   // The theme is only known in the browser, so the header waits for it.
-  useEffect(() => setMounted(true), []);
-
   if (!mounted || pathname === "/") return null;
 
-  const isDark = resolvedTheme === "dark";
+  const isDark = theme === "dark";
 
   return (
     <nav
@@ -74,7 +70,7 @@ const Header = () => {
           <HeaderAction
             icon={isDark ? Sun : Moon}
             label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-            onClick={() => setTheme(isDark ? "light" : "dark")}
+            onClick={toggleTheme}
           />
           <HeaderAction
             icon={Bell}

@@ -1,28 +1,18 @@
 "use client";
 
-import { useTheme as useNextTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useColorScheme } from "@mui/material/styles";
 
+/** The app's light/dark setting. Use this instead of MUI's hook, so screens don't depend on MUI directly. */
 export const useTheme = () => {
-  const { theme, setTheme, systemTheme, themes } = useNextTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  };
-
-  const currentTheme = theme === "system" ? systemTheme : theme;
+  const { colorScheme, setMode } = useColorScheme();
+  const theme: "light" | "dark" = colorScheme === "dark" ? "dark" : "light";
 
   return {
-    theme: mounted ? currentTheme : "light", // Default to light during SSR
-    systemTheme,
-    themes,
-    setTheme,
-    toggleTheme,
-    mounted,
+    /** What is on screen. "light" until `mounted`, because the server can't know the user's choice. */
+    theme,
+    mounted: colorScheme !== undefined,
+    /** Saves the choice on this device. "system" follows the device setting. */
+    setTheme: setMode,
+    toggleTheme: () => setMode(theme === "dark" ? "light" : "dark"),
   };
 };

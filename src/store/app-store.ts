@@ -49,6 +49,12 @@ export type ActiveModalState =
     }[ModalType]
   | null;
 
+/** A new object each time, so repeating a message shows it again. */
+export interface SnackbarState {
+  message: string;
+  durationMs?: number;
+}
+
 interface AppState {
   activeTab: ActiveTab;
   isLoading: boolean;
@@ -63,6 +69,11 @@ interface AppState {
   closeModal: () => void;
   isModalOpen: (id: ModalType) => boolean;
 
+  snackbar: SnackbarState | null;
+  /** Brief feedback that needs no answer. Show errors about a payment inline instead. */
+  showSnackbar: (message: string, durationMs?: number) => void;
+  hideSnackbar: () => void;
+
   setActiveTab: (tab: ActiveTab) => void;
   setLoading: (loading: boolean) => void;
   openSheet: (id: string, data?: Record<string, unknown>) => void;
@@ -76,6 +87,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   activeSheet: null,
   sheetData: null,
   modal: null,
+  snackbar: null,
 
   setActiveTab: (tab) => set({ activeTab: tab }),
   setLoading: (loading) => set({ isLoading: loading }),
@@ -102,4 +114,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   closeModal: () => set({ modal: null }),
 
   isModalOpen: (id) => get().modal?.type === id,
+
+  showSnackbar: (message, durationMs) => set({ snackbar: { message, durationMs } }),
+  hideSnackbar: () => set({ snackbar: null }),
 }));

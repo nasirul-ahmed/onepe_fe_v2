@@ -1,72 +1,61 @@
+/*
+ * Later layers win. MUI sits above Tailwind's reset and below its utilities, and CSS modules are
+ * in no layer, so both can still adjust an MUI component.
+ */
+@layer theme, base, mui, components, utilities;
+
 @import "tailwindcss";
 
 @theme {
-  /* ── PRIMARY ───────────────────────────── */
-  --color-primary: #1a6ef5;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #dbeafe;
-  --color-on-primary-container: #0c2d6b;
+  /*
+   * COLOURS — from the MUI theme. Change values in src/theme/palette.ts, not here.
+   * Light and dark both come from the MUI variables, so these need no dark override.
+   */
+  --color-primary: var(--mui-palette-primary-main);
+  --color-on-primary: var(--mui-palette-primary-contrastText);
+  --color-primary-container: var(--mui-palette-primary-container);
+  --color-on-primary-container: var(--mui-palette-primary-onContainer);
 
-  /* ── SECONDARY ─────────────────────────── */
-  --color-secondary: #5c5a72;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #e8def8;
-  --color-on-secondary-container: #1d192b;
+  --color-secondary: var(--mui-palette-secondary-main);
+  --color-on-secondary: var(--mui-palette-secondary-contrastText);
+  --color-secondary-container: var(--mui-palette-secondary-container);
+  --color-on-secondary-container: var(--mui-palette-secondary-onContainer);
 
-  /* ── TERTIARY ──────────────────────────── */
-  --color-tertiary: #7c3aed;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #ede9fe;
-  --color-on-tertiary-container: #2e1065;
+  --color-success: var(--mui-palette-success-main);
+  --color-on-success: var(--mui-palette-success-contrastText);
+  --color-success-container: var(--mui-palette-success-container);
+  --color-on-success-container: var(--mui-palette-success-onContainer);
 
-  /* ── SEMANTIC ──────────────────────────── */
-  --color-success: #15803d;
-  --color-on-success: #ffffff;
-  --color-success-container: #dcfce7;
-  --color-on-success-container: #052e16;
+  --color-warning: var(--mui-palette-warning-main);
+  --color-on-warning: var(--mui-palette-warning-contrastText);
+  --color-warning-container: var(--mui-palette-warning-container);
+  --color-on-warning-container: var(--mui-palette-warning-onContainer);
 
-  --color-warning: #b45309;
-  --color-on-warning: #ffffff;
-  --color-warning-container: #fef3c7;
-  --color-on-warning-container: #451a03;
+  --color-error: var(--mui-palette-error-main);
+  --color-on-error: var(--mui-palette-error-contrastText);
+  --color-error-container: var(--mui-palette-error-container);
+  --color-on-error-container: var(--mui-palette-error-onContainer);
 
-  --color-error: #b3261e;
-  --color-on-error: #ffffff;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #410002;
+  --color-background: var(--mui-palette-background-default);
+  --color-on-background: var(--mui-palette-text-primary);
+  --color-surface: var(--mui-palette-background-paper);
+  --color-on-surface: var(--mui-palette-text-primary);
+  --color-surface-variant: var(--mui-palette-surface-variant);
+  --color-on-surface-variant: var(--mui-palette-text-secondary);
+  --color-surface-1: var(--mui-palette-surface-1);
+  --color-surface-2: var(--mui-palette-surface-2);
+  --color-surface-3: var(--mui-palette-surface-3);
+  --color-surface-4: var(--mui-palette-surface-4);
+  --color-surface-5: var(--mui-palette-surface-5);
 
-  /* ── SURFACE & BACKGROUND ──────────────── */
-  --color-background: #fafafa;
-  --color-on-background: #1c1b1f;
+  --color-outline: var(--mui-palette-outline);
+  --color-outline-variant: var(--mui-palette-divider);
+  --color-scrim: var(--mui-palette-scrim);
 
-  --color-surface: #ffffff;
-  --color-on-surface: #1c1b1f;
-  --color-surface-variant: #e7e0ec;
-  --color-on-surface-variant: #49454f;
-
-  /* Surface elevation tints (static approximations) */
-  --color-surface-1: #f3f3ff;
-  --color-surface-2: #eeeeff;
-  --color-surface-3: #e8e8ff;
-  --color-surface-4: #e6e6ff;
-  --color-surface-5: #e2e2ff;
-
-  /* ── OUTLINE ───────────────────────────── */
-  --color-outline: #79747e;
-  --color-outline-variant: #cac4d0;
-
-  /* ── INVERSE ───────────────────────────── */
-  --color-inverse-surface: #313033;
-  --color-inverse-on-surface: #f4eff4;
-  --color-inverse-primary: #93c5fd;
-
-  /* ── SCRIM & SHADOW ────────────────────── */
-  --color-scrim: #00000052;
-  --color-shadow: #00000026;
-
-  /* ── ALIASES (legacy compat) ───────────── */
-  --color-muted: #e7e0ec;
-  --color-border: #cac4d0;
+  /* Aliases used by older screens */
+  --color-muted: var(--mui-palette-surface-variant);
+  --color-border: var(--mui-palette-divider);
+  --color-tertiary: var(--mui-palette-secondary-main);
 
   /* SPACING — 4px base grid                 */
   --spacing-1: 0.25rem;
@@ -237,63 +226,6 @@
 }
 
 .dark {
-  --color-primary: #93c5fd;
-  --color-on-primary: #0c2d6b;
-  --color-primary-container: #1d4ed8;
-  --color-on-primary-container: #dbeafe;
-
-  --color-secondary: #ccc2dc;
-  --color-on-secondary: #332d41;
-  --color-secondary-container: #4a4458;
-  --color-on-secondary-container: #e8def8;
-
-  --color-tertiary: #c4b5fd;
-  --color-on-tertiary: #2e1065;
-  --color-tertiary-container: #5b21b6;
-  --color-on-tertiary-container: #ede9fe;
-
-  --color-success: #4ade80;
-  --color-on-success: #052e16;
-  --color-success-container: #14532d;
-  --color-on-success-container: #dcfce7;
-
-  --color-warning: #fbbf24;
-  --color-on-warning: #451a03;
-  --color-warning-container: #78350f;
-  --color-on-warning-container: #fef3c7;
-
-  --color-error: #ffb4ab;
-  --color-on-error: #690005;
-  --color-error-container: #93000a;
-  --color-on-error-container: #ffdad6;
-
-  --color-background: #111318;
-  --color-on-background: #e3e2e8;
-
-  --color-surface: #131318;
-  --color-on-surface: #e3e2e8;
-  --color-surface-variant: #45414f;
-  --color-on-surface-variant: #cac4d0;
-
-  --color-surface-1: #1a1a24;
-  --color-surface-2: #1e1e2a;
-  --color-surface-3: #22222f;
-  --color-surface-4: #242432;
-  --color-surface-5: #272736;
-
-  --color-outline: #948f9a;
-  --color-outline-variant: #45414f;
-
-  --color-inverse-surface: #e3e2e8;
-  --color-inverse-on-surface: #1c1b1f;
-  --color-inverse-primary: #1a6ef5;
-
-  --color-scrim: #00000099;
-  --color-shadow: #00000066;
-
-  --color-muted: #45414f;
-  --color-border: #45414f;
-
   --shadow-elevation-1:
     0px 1px 3px 1px rgba(0, 0, 0, 0.4), 0px 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-elevation-2:
@@ -309,10 +241,6 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Base styles */
-* {
-  box-sizing: border-box;
-}
-
 body {
   background-color: var(--color-background);
   color: var(--color-on-background);
@@ -437,36 +365,6 @@ textarea,
   display: flex;
   flex-direction: column;
 } */
-
-/* MODAL SCROLLBAR */
-/* Thin, subtle scrollbar for modal content */
-.modal-scrollbar {
-  scrollbar-width: thin; /* Firefox */
-  scrollbar-color: rgba(0, 0, 0, 0.28) transparent; /* Firefox: thumb then track */
-}
-
-/* WebKit browsers */
-.modal-scrollbar::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-.modal-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.modal-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.28);
-  border-radius: 9999px;
-  border: 2px solid transparent; /* gives a little breathing room */
-  background-clip: padding-box;
-}
-
-/* Dark mode adjustments */
-.dark .modal-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.18);
-}
-.dark .modal-scrollbar {
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
-}
 
 .classicShadow {
   box-shadow:

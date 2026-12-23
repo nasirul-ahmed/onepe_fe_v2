@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Chip from "@mui/material/Chip";
 import { motion } from "framer-motion";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { capitalize, cn } from "@/lib/utils";
@@ -45,19 +46,19 @@ const hasMovedMoney = (status: string) =>
 
 const STATUS_STYLES = {
   success: {
-    badge: "bg-success-container text-on-success-container",
+    tone: "success",
     icon: "bg-surface-4 text-on-surface",
   },
   failed: {
-    badge: "bg-error-container text-on-error-container",
+    tone: "error",
     icon: "bg-error-container text-on-error-container",
   },
   pending: {
-    badge: "bg-warning-container text-on-warning-container",
+    tone: "warning",
     icon: "bg-warning-container text-on-warning-container",
   },
   unknown: {
-    badge: "bg-surface-variant text-on-surface-variant",
+    tone: "secondary",
     icon: "bg-surface-variant text-on-surface",
   },
 } as const;
@@ -107,14 +108,7 @@ export default function HistoryListItem({
             {displayTitle}
           </h3>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span
-              className={cn(
-                "px-2 py-0.5 text-[11px] font-bold tracking-wider rounded-md uppercase",
-                statusStyle.badge,
-              )}
-            >
-              {capitalize(item.status)}
-            </span>
+            <Chip size="small" variant="soft" color={statusStyle.tone} label={capitalize(item.status)} />
             <span className="text-xs font-medium text-on-surface-variant whitespace-nowrap">
               {new Date(item.createdAt).toLocaleDateString("en-IN", {
                 day: "2-digit",

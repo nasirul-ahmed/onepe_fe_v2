@@ -1,75 +1,39 @@
-"use client";
-
-import React from "react";
-import type { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 
 interface SectionHeaderProps {
   title: string;
   level?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-  barColor?: string;
-  classes?: string;
-  // Icon settings
   hideLeadingBar?: boolean;
-  leadingIcon?: LucideIcon;
-  iconSize?: number;
-  iconClasses?: string;
-  // Trailing customization
-  trailing?: React.ReactNode;
-  trailingClasses?: string;
-  containerClasses?: string; // To handle the wrapper div
+  /** For example a "See All" button. */
+  trailing?: ReactNode;
+  /** Extra classes for the title. */
+  classes?: string;
 }
 
-const SectionHeader: React.FC<SectionHeaderProps> = ({
+export default function SectionHeader({
   title,
-  level: Tag = "h6",
+  level = "h2",
   hideLeadingBar = false,
-  barColor = "bg-primary",
-  classes = "",
-  leadingIcon: Icon,
-  iconSize = 24,
-  iconClasses,
   trailing,
-  trailingClasses,
-  containerClasses,
-}) => {
+  classes,
+}: SectionHeaderProps) {
   return (
-    <div
-      className={cn(
-        "flex items-center justify-between w-full",
-        containerClasses,
-      )}
-    >
-      <Tag
-        className={cn(
-          "text-md font-bold text-[var(--color-on-background)] flex items-center gap-3",
-          classes,
-        )}
-      >
-        {Icon ? (
-          <span className="flex items-center justify-center text-primary">
-            <Icon size={iconSize} className={cn(iconClasses)} />
-          </span>
-        ) : (
-          <span
-            className={cn(
-              "w-1 h-5 rounded-full",
-              barColor,
-              hideLeadingBar && "hidden",
-            )}
+    <Stack direction="row" sx={{ width: "100%", alignItems: "center", justifyContent: "space-between" }}>
+      <Stack direction="row" spacing={1.5} className={classes} sx={{ alignItems: "center" }}>
+        {!hideLeadingBar && (
+          <Box
             aria-hidden="true"
+            sx={{ width: 4, height: 20, borderRadius: "999px", backgroundColor: "primary.main" }}
           />
         )}
-        {title}
-      </Tag>
-
-      {trailing && (
-        <div className={cn("flex items-center", trailingClasses)}>
-          {trailing}
-        </div>
-      )}
-    </div>
+        <Typography variant="h5" component={level}>
+          {title}
+        </Typography>
+      </Stack>
+      {trailing}
+    </Stack>
   );
-};
-
-export default SectionHeader;
+}

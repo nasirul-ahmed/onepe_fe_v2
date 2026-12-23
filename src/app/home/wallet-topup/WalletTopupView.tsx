@@ -172,7 +172,6 @@ export default function WalletTopupView() {
             onChange={handleAmountChange}
             disabled={isBusy}
             fullWidth
-            className={cn(styles.amountInput, "text-sm")}
             helperText="Add between ₹1 and ₹50,000 at a time"
             startAdornment={<IndianRupee size={16} className="mt-[2px]" />}
           />

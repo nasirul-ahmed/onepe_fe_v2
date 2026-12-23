@@ -1,6 +1,6 @@
 "use client";
 
-import { SHEET_TYPES, useAppStore } from "@/store/app-store";
+import { SHEET_TYPES } from "@/store/app-store";
 import { PlansFilterSheet } from "./RechargeSheets";
 import ContactDetailsOption from "./ContactDetailsOption";
 import RechargeOffers from "./RechargeOffers";
@@ -16,18 +16,15 @@ const sheetComponents = {
 } as const;
 
 interface SheetContentProps {
-  sheetId: string | null;
+  sheetId: string;
+  data: Record<string, unknown>;
 }
 
-export function SheetContent({ sheetId }: SheetContentProps) {
-  const { sheetData } = useAppStore();
-
-  if (!sheetId) return null;
-
+export function SheetContent({ sheetId, data }: SheetContentProps) {
   const SheetComponent =
     sheetComponents[sheetId as keyof typeof sheetComponents];
 
   if (!SheetComponent) return null;
 
-  return <SheetComponent data={sheetData || {}} />;
+  return <SheetComponent data={data} />;
 }

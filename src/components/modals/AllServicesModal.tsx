@@ -36,7 +36,7 @@ const AllServicesModal = (props: AllServicesModalProps) => {
   };
 
   return (
-    <div className="px-5 pb-8">
+    <div className="pt-2">
       {services.map(({ category, items }) => (
         <div key={category} className="mb-6">
           <Typography

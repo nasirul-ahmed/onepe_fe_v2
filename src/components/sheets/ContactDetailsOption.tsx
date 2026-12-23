@@ -44,9 +44,11 @@ export default function ContactDetailsOption(props: _ComponentProps) {
       </div>
       <Button
         onClick={() => removeFromOnepe(selectedContact?.phone)}
-        className="px-6 mt-8 bg-surface-3 flex flex-col justify-center items-center"
+        variant="outline"
+        fullWidth
+        className="mt-8"
       >
-        <span>Remove from Onepe</span>
+        Remove from Onepe
       </Button>
     </div>
   );

@@ -202,7 +202,7 @@
 
 .iconPromotion {
   background-color: var(--color-tertiary);
-  color: white;
+  color: var(--color-on-secondary);
 }
 
 .iconSystem {

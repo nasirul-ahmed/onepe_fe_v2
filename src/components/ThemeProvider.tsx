@@ -1,16 +1,14 @@
 "use client";
 
-import {
-  type ThemeProviderProps,
-  ThemeProvider as NextThemesProvider,
-} from "next-themes";
+import type { ReactNode } from "react";
+import { ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
+import { theme } from "@/theme";
+import { COLOR_SCHEME_CONFIG } from "@/theme/colorScheme";
 
-export function ThemeProvider({ children }: ThemeProviderProps) {
-  const defaultProps: Partial<ThemeProviderProps> = {
-    attribute: "class",
-    defaultTheme: "light",
-    enableSystem: true,
-  };
-
-  return <NextThemesProvider {...defaultProps}>{children}</NextThemesProvider>;
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  return (
+    <MuiThemeProvider theme={theme} {...COLOR_SCHEME_CONFIG}>
+      {children}
+    </MuiThemeProvider>
+  );
 }

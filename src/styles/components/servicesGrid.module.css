@@ -51,6 +51,7 @@
 .tile {
   position: relative;
   width: 100%;
+  min-width: 0;
   /* Square, but taller when a two-line name needs it (narrow phones). */
   aspect-ratio: 1.01 / 1;
   min-height: 4.75rem;
@@ -77,9 +78,8 @@
 }
 
 .tileIcon {
-  font-size: 22px;
-  line-height: 1;
   height: 1.5rem;
+  color: var(--color-primary);
   display: flex;
   align-items: center;
   margin-bottom: 2px;
@@ -113,8 +113,8 @@
   position: absolute;
   top: -4px;
   right: -4px;
-  background: #ef4444;
-  color: white;
+  background: var(--color-error);
+  color: var(--color-on-error);
   font-size: 8px;
   font-weight: 700;
   padding: 2px 4px;
@@ -125,8 +125,8 @@
   position: absolute;
   top: -4px;
   left: -4px;
-  background: #22c55e;
-  color: white;
+  background: var(--color-success);
+  color: var(--color-on-success);
   font-size: 8px;
   font-weight: 700;
   padding: 2px 4px;
@@ -206,6 +206,6 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-on-surface-secondary, #999);
+  color: var(--color-on-surface-variant);
   margin-bottom: 10px;
 }

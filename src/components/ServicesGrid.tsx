@@ -8,6 +8,7 @@ import { AppService } from "@/lib/interfaces/services";
 import React from "react";
 import config from "@/config/config.json";
 import Button from "./Button";
+import ServiceIcon from "./ServiceIcon";
 
 interface ServicesGridProps {
   services: AppService[];
@@ -53,7 +54,9 @@ export function ServiceTile({
           {service.discountPercentage}%
         </span>
       )}
-      <span className={styles.tileIcon}>{service.icon}</span>
+      <span className={styles.tileIcon}>
+        <ServiceIcon slug={service.slug} />
+      </span>
       <span className={styles.tileName}>{service.name}</span>
     </Button>
   );

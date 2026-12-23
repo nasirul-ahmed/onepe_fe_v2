@@ -6,7 +6,8 @@
     "dev": "next dev --turbo",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:contrast": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-contrast.mjs"
   },
   "dependencies": {
     "@capacitor-community/contacts": "^7.2.0",
@@ -33,7 +34,6 @@
     "lucide-react": "^0.544.0",
     "next": "15.5.9",
     "next-pwa": "^5.6.0",
-    "next-themes": "^0.4.6",
     "path-to-regexp": "^8.4.2",
     "react": "19.1.0",
     "react-dom": "19.1.0",

@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useRef, useCallback } from "react";
-import { Search, Loader2, IndianRupee } from "lucide-react";
+import { Search, Loader2, IndianRupee, ReceiptText } from "lucide-react";
 import styles from "@/styles/components/transactionHistory.module.css";
 import { cn } from "@/lib/utils";
 import { useTransactionHistory } from "@/hooks/useWallet";
 import { TransactionItem } from "@/types/transaction";
 import { usePathname } from "next/navigation";
+import EmptyState from "./EmptyState";
 import ErrorState from "./ErrorState";
 import SkeletonList from "./SkeletonList";
 import { useNavigation } from "@/hooks/useNavigate";
@@ -126,8 +127,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
                 placeholder="Search transactions..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="text-sm"
-                startAdornment={<Search size={16} className="mr-4" />}
+                startAdornment={<Search size={16} aria-hidden="true" />}
               />
             </div>
 
@@ -159,10 +159,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
         )}
       >
         {filtered.length === 0 ? (
-          <div className={styles.emptyState}>
-            <div className={styles.emptyStateIcon}>📊</div>
-            <p className={styles.emptyStateText}>No transactions found</p>
-          </div>
+          <EmptyState icon={ReceiptText} message="No transactions found" />
         ) : (
           <>
             {filtered?.map((item, index) => {

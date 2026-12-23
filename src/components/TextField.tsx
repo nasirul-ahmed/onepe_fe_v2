@@ -1,11 +1,13 @@
 "use client";
 
-import { InputHTMLAttributes, forwardRef, useState, ReactNode } from "react";
-import { Eye, EyeOff, AlertCircle } from "lucide-react";
-import { cn } from "@/lib/utils";
-import styles from "@/styles/components/textField.module.css";
+import { type InputHTMLAttributes, type ReactNode, forwardRef, useState } from "react";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import MuiTextField from "@mui/material/TextField";
+import { CircleAlert, Eye, EyeOff } from "lucide-react";
 
-interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "color"> {
+  /** Without a label, pass `aria-label`. */
   label?: string;
   error?: string;
   helperText?: string;
@@ -21,70 +23,67 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       label,
       error,
       helperText,
-      fullWidth = false,
+      fullWidth = true,
       startAdornment,
       endAdornment,
       type = "text",
       className,
-      ...props
+      value,
+      defaultValue,
+      onChange,
+      onFocus,
+      onBlur,
+      disabled,
+      required,
+      placeholder,
+      autoComplete,
+      ...inputProps
     },
     ref,
   ) => {
     const [showPassword, setShowPassword] = useState(false);
     const isPassword = type === "password";
 
-    return (
-      <div className={cn(styles.container, fullWidth && styles.fullWidth)}>
-        {label && (
-          <label htmlFor={name} className={styles.label}>
-            {label}
-          </label>
-        )}
-
-        <div className={cn(styles.inputWrapper, error && styles.wrapperError)}>
-          {/* Left Adornment */}
-          {startAdornment && (
-            <div className={styles.startAdornment}>{startAdornment}</div>
-          )}
-
-          <input
-            id={name}
-            ref={ref}
-            type={isPassword && showPassword ? "text" : type}
-            className={cn(styles.innerInput, "self-stretch", className)}
-            {...props}
-          />
-
-          {/* Right Adornment & Password Toggle */}
-          <div className={styles.rightActions}>
-            {isPassword && (
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className={styles.passwordBtn}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            )}
-
-            {endAdornment && !isPassword && <div>{endAdornment}</div>}
-
-            {error && <AlertCircle size={18} className={styles.errorIcon} />}
-          </div>
-        </div>
-
-        {/* Footer Text */}
-        {(error || helperText) && (
-          <p
-            className={cn(
-              styles.helper,
-              error ? styles.helperError : styles.helperNormal,
-            )}
+    const endContent = (
+      <>
+        {isPassword ? (
+          <IconButton
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            onClick={() => setShowPassword((shown) => !shown)}
+            edge="end"
           >
-            {error || helperText}
-          </p>
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </IconButton>
+        ) : (
+          endAdornment
         )}
-      </div>
+        {error && <CircleAlert size={18} className="text-error" aria-hidden="true" />}
+      </>
+    );
+
+    return (
+      <MuiTextField
+        id={name}
+        inputRef={ref}
+        type={isPassword && showPassword ? "text" : type}
+        label={label}
+        // Unlabelled fields are search bars, which sit in a row with other 44px controls.
+        size={label ? "medium" : "small"}
+        error={!!error}
+        helperText={error || helperText}
+        {...{ value, defaultValue, onChange, onFocus, onBlur, disabled, required, placeholder, autoComplete, fullWidth }}
+        slotProps={{
+          // Always raised, so the placeholder stays visible.
+          inputLabel: { shrink: true },
+          htmlInput: { className, ...inputProps },
+          input: {
+            startAdornment: startAdornment && <InputAdornment position="start">{startAdornment}</InputAdornment>,
+            endAdornment: (isPassword || endAdornment || error) && (
+              <InputAdornment position="end">{endContent}</InputAdornment>
+            ),
+          },
+        }}
+      />
     );
   },
 );

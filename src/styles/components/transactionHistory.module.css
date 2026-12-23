@@ -252,20 +252,6 @@
 }
 
 /* Empty State */
-.emptyState {
-  text-align: center;
-  padding: 2rem;
-}
-
-.emptyStateIcon {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.emptyStateText {
-  color: var(--color-on-surface-variant);
-}
-
 /* Dark Mode Support */
 :global(.dark) .transactionContainer {
   background: var(--color-surface);

@@ -18,6 +18,7 @@ npm run dev                 # http://localhost:3000
 | `npm run build` | Static export into `out/`. Stop the dev server first: both use `.next` |
 | `npx tsc --noEmit` | Typecheck |
 | `npx eslint src` | Lint |
+| `npm run check:contrast` | Checks the theme's colour pairs against WCAG AA in light and dark. Run it after changing `src/theme/palette.ts` |
 | `npx cap sync` | Copy `out/` into the `android/` and `ios/` projects (run after a build) |
 
 `NEXT_PUBLIC_*` values are fixed at build time, so rebuild after changing them. `npm run start` doesn't work with a static export. There is no automated frontend test suite yet.
@@ -35,6 +36,7 @@ npm run dev                 # http://localhost:3000
 | `/search` | Finds services by name or keyword, using the search API and `config/config.json` |
 | `/notifications` | Empty until the backend has a notifications endpoint (M11.3) |
 | `/profile`, `/profile/manage-notifications` | Account details, theme, and notification preferences saved to the server |
+| `/design-system` | Developer preview of the theme and components. Not in released builds |
 
 ## Where things are
 
@@ -48,7 +50,21 @@ npm run dev                 # http://localhost:3000
 | `store/` | Zustand stores for UI and session state |
 | `lib/` | Helpers: money, API errors, receipts, service search |
 | `config/routes.ts` | Every navigable route |
-| `styles/` | Theme tokens (`globals.css`) and CSS modules |
+| `theme/` | MUI theme: palette, typography, shape, shadows, and one override file per component |
+| `styles/` | Tailwind tokens (`globals.css`) and CSS modules |
+
+## Theme
+
+MUI v7 is the design system. The shared components use it. Screens still use Tailwind and CSS modules for layout, and are moving to MUI step by step. All of them share the same colours:
+
+`theme/palette.ts` → `--mui-palette-*` variables → `--color-*` tokens in `globals.css` → Tailwind classes and CSS modules
+
+- Change colours only in `theme/palette.ts`. In MUI overrides and `sx`, read them from `theme.vars.palette`; `theme.palette` always holds the light values.
+- Read and set the theme with `hooks/useTheme.ts`. New users follow their device; a choice is saved in `localStorage` under `theme`.
+- CSS layers run `theme, base, mui, components, utilities`, and CSS modules sit above them all. So a Tailwind class or a module can adjust an MUI component. An unlayered global rule also overrides MUI, so avoid adding those to `globals.css`.
+- Import components by path (`@mui/material/Button`). Icons come from Lucide.
+- Extra variants: `soft` (Button, Chip), `tonal` (Paper, Card) and `amount` (Typography, for money).
+- Name a developer-only page `page.dev.tsx`. To include those pages in a build, set `INCLUDE_DEV_PAGES=true`.
 
 ## Rules to know before changing code
 
@@ -63,9 +79,13 @@ npm run dev                 # http://localhost:3000
 - Bottom tabs need `isBottomTabRoute: true` and an entry in `components/Footer.tsx`.
 
 **UI**
-- Every request needs loading, empty and error states. `SkeletonList` and `ErrorState` are ready to use.
+- Every request needs loading, empty and error states: use `SkeletonList`, `EmptyState` and `ErrorState`.
+- Use the shared `Button`, `TextField`, `Chip`, `Switch`, `Typography` and `SectionHeader` from `components/`. They wrap MUI.
+- Bottom sheets, dialogs and brief messages go through `store/app-store.ts`: `openSheet`, `openModal` and `showSnackbar`. `AppLayout` renders one of each. Closing the demo checkout sheet counts as a cancelled payment.
+- Show payment errors inline, not in a snackbar that disappears.
+- A new service needs an icon in `components/ServiceIcon.tsx`; until then it gets a generic one. The `icon` emoji in the data isn't shown.
 - No placeholder data and no buttons without an action.
-- Colours come from the tokens in `globals.css`. They are hex values, so use `color-mix()` for transparency; `rgb(var(--color-x))` is invalid CSS.
+- Use the colour tokens, never fixed values. For transparency use `color-mix()`; `rgb(var(--color-x))` is invalid CSS.
 - Touch targets are at least 44 px. Icon-only buttons need an `aria-label`.
 - The header and bottom bar take their own space. A page fills the area between them (`h-full overflow-y-auto`) and needs no padding to clear them.
 

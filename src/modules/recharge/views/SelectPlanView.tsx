@@ -3,6 +3,7 @@
 import React from "react";
 import Button from "@/components/Button";
 import ErrorState from "@/components/ErrorState";
+import EmptyState from "@/components/EmptyState";
 import SectionHeader from "@/components/SectionHeader";
 import SkeletonList from "@/components/SkeletonList";
 import TextField from "@/components/TextField";
@@ -13,6 +14,7 @@ import {
   IndianRupee,
   Phone,
   Search,
+  SearchX,
   SlidersHorizontal,
 } from "lucide-react";
 import PlanCard from "../components/PlanCard";
@@ -111,11 +113,14 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
     }
     if (filteredPlans.length === 0) {
       return (
-        <p className="py-12 text-center text-on-surface-variant text-sm">
-          {plans.length === 0
-            ? "No plans available for this operator and circle."
-            : "No plans match your search or filters."}
-        </p>
+        <EmptyState
+          icon={SearchX}
+          message={
+            plans.length === 0
+              ? "No plans available for this operator and circle."
+              : "No plans match your search or filters."
+          }
+        />
       );
     }
     return (
@@ -186,9 +191,10 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
                 </div>
                 <Button
                   onClick={() => onSelectPlan(recommendedPlan.id)}
-                  className="bg-surface-1 rounded-full p-2"
+                  variant="primary"
+                  size="sm"
                 >
-                  <Typography variant={"medium"}>Recharge</Typography>
+                  Recharge
                 </Button>
               </span>
               {/* plan duration */}
@@ -238,7 +244,7 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
               type="search"
               fullWidth
               aria-label="Search plans"
-              placeholder="Search e.g. 299 or 28 days"
+              placeholder="299 or 28 days"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               startAdornment={
@@ -265,7 +271,7 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
                 ? `Filter plans, ${activeFilterCount} active`
                 : "Filter plans"
             }
-            className="relative h-11 w-11 shrink-0 p-0 flex items-center justify-center rounded-full bg-surface active:bg-surface-variant transition-colors"
+            className="relative h-11 w-11 min-w-0 shrink-0 p-0 flex items-center justify-center rounded-full bg-surface active:bg-surface-variant transition-colors"
           >
             <SlidersHorizontal size={22} className="text-on-surface-variant" />
             {activeFilterCount > 0 && (

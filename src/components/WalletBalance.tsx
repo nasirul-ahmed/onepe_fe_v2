@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { IndianRupee } from "lucide-react";
 import Button from "./Button";
 import LoadingDots from "./LoadingDots";
@@ -11,11 +12,17 @@ import { useAuthStore } from "@/store/auth-store";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
+interface WalletBalanceProps {
+  large?: boolean;
+  /** Shown next to the refresh button. */
+  action?: ReactNode;
+}
+
 /**
  * The wallet balance with its loading, error and signed-out states (Home and Top-up).
  * A balance that could not be loaded is never shown as ₹0.00.
  */
-export default function WalletBalance({ large = false }: { large?: boolean }) {
+export default function WalletBalance({ large = false, action }: WalletBalanceProps) {
   const { navigate } = useNavigation();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { data, isError, isFetching, refetch } = useWalletBalance();
@@ -44,7 +51,7 @@ export default function WalletBalance({ large = false }: { large?: boolean }) {
     <div className="flex flex-col">
       <Typography
         variant="small"
-        className="uppercase tracking-[0.1em] text-on-surface-variant font-bold"
+        className="uppercase tracking-[0.06em] whitespace-nowrap text-on-surface-variant font-bold"
       >
         Wallet Balance
       </Typography>
@@ -59,9 +66,8 @@ export default function WalletBalance({ large = false }: { large?: boolean }) {
           <IndianRupee size={large ? 16 : 12} aria-hidden="true" />
         </div>
         <Typography
-          variant={large ? "h3" : "h6"}
-          weight={large ? "extrabold" : "semibold"}
-          className="leading-none text-on-surface tabular-nums"
+          variant="amount"
+          className={cn("text-on-surface", large ? "text-[clamp(1.5rem,8vw,2rem)]" : "text-2xl")}
         >
           {renderValue()}
         </Typography>
@@ -73,13 +79,18 @@ export default function WalletBalance({ large = false }: { large?: boolean }) {
         </p>
       )}
 
-      <Button
-        className="mt-4 w-fit rounded-full border border-outline-variant bg-surface-2 px-4 py-2 text-xs font-medium text-on-surface"
-        onClick={() => (needsLogin ? navigate(ROUTE_PATHS.LOGIN) : refetch())}
-        disabled={isFetching}
-      >
-        {needsLogin ? "Log in" : "Refresh Balance"}
-      </Button>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => (needsLogin ? navigate(ROUTE_PATHS.LOGIN) : refetch())}
+          disabled={isFetching}
+          aria-label={needsLogin ? undefined : "Refresh Balance"}
+        >
+          {needsLogin ? "Log in" : "Refresh"}
+        </Button>
+        {action}
+      </div>
     </div>
   );
 }

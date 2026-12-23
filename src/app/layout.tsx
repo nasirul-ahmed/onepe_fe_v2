@@ -1,3 +1,5 @@
+import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { Inter } from "next/font/google";
 import AppLayout from "@/components/AppLayout";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -11,6 +13,7 @@ import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
 import { Work_Sans } from "next/font/google";
 import OnepeLiquidLoader from "@/components/OnePeLoader";
+import { COLOR_SCHEME_ATTRIBUTE, COLOR_SCHEME_CONFIG } from "@/theme/colorScheme";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -43,22 +46,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    // next-themes sets the theme class on <html> before React hydrates, so that difference is expected.
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={cn(workSans.className, rocky.variable, workSans.variable)}
-      >
-        <Suspense fallback={<OnepeLiquidLoader />}>
+    // The script below sets the theme class on <html> before React hydrates, so that difference is expected.
+    // The font variables are on <html> too, because MUI's font variables on :root refer to them.
+    <html lang="en" className={cn(rocky.variable, workSans.variable)} suppressHydrationWarning>
+      <head>
+        {/* In the head, so it runs before the browser can paint any of the body. */}
+        <InitColorSchemeScript attribute={COLOR_SCHEME_ATTRIBUTE} {...COLOR_SCHEME_CONFIG} />
+      </head>
+      <body className={workSans.className}>
+        <AppRouterCacheProvider options={{ enableCssLayer: true }}>
+          {/* Outside Suspense, so the exported HTML already contains the colours and doesn't flash. */}
           <ThemeProvider>
-            <QueryProvider>
-              <AuthProvider>
-                <AppLayout>
-                  <PageTransition>{children}</PageTransition>
-                </AppLayout>
-              </AuthProvider>
-            </QueryProvider>
+            <Suspense fallback={<OnepeLiquidLoader />}>
+              <QueryProvider>
+                <AuthProvider>
+                  <AppLayout>
+                    <PageTransition>{children}</PageTransition>
+                  </AppLayout>
+                </AuthProvider>
+              </QueryProvider>
+            </Suspense>
           </ThemeProvider>
-        </Suspense>
+        </AppRouterCacheProvider>
       </body>
     </html>
   );
