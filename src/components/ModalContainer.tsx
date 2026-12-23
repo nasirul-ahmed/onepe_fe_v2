@@ -12,17 +12,17 @@ import styles from "@/styles/components/modalContainer.module.css";
 const getSizeClass = (size?: string) => {
   switch (size) {
     case "sm":
-      return "h-[30vh] max-w-md";
+      return "max-w-md";
     case "md":
-      return "h-[40vh] max-w-lg";
+      return "max-w-lg";
     case "lg":
-      return "h-[50vh] max-w-2xl";
+      return "max-w-2xl";
     case "xl":
-      return "h-[60vh] max-w-4xl";
+      return "max-w-4xl";
     case "2xl":
-      return "h-[70vh] max-w-6xl";
+      return "max-w-6xl";
     default:
-      return "h-[50vh] max-w-lg";
+      return "max-w-lg";
   }
 };
 
@@ -91,7 +91,7 @@ export default function ModalContainer({ classes }: { classes?: string }) {
         {/* Core Window Layer */}
         <motion.div
           className={cn(
-            "relative flex bg-surface flex-col overflow-hidden shadow-elevation-4 w-full rounded-2xl",
+            "relative flex bg-surface flex-col overflow-hidden shadow-elevation-4 w-full max-h-[85dvh] rounded-2xl",
             getSizeClass(size),
             styles.container,
             classes,
@@ -112,7 +112,7 @@ export default function ModalContainer({ classes }: { classes?: string }) {
                   onClick={closeModal}
                   aria-label="Close modal window"
                   className={cn(
-                    "p-1.5 rounded-full bg-surface-variant text-on-surface-variant",
+                    "flex h-11 w-11 items-center justify-center rounded-full bg-surface-variant text-on-surface-variant",
                     !title && "ml-auto",
                   )}
                 >

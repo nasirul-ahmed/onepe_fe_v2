@@ -1,4 +1,4 @@
-import httpClient from "@/lib/httpClient";
+import httpClient from "@/lib/clients/httpClient";
 
 export async function fetchSearch<T>(q: string): Promise<T> {
   const { data } = await httpClient.get(

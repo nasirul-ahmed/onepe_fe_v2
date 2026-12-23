@@ -22,7 +22,6 @@ export interface Notification {
   message: string;
   timestamp: string;
   isRead: boolean;
-  actionable?: boolean;
 }
 
 export default function NotificationList({
@@ -91,10 +90,6 @@ export default function NotificationList({
     );
   };
 
-  const clearAllNotifications = () => {
-    setNotifications([]);
-  };
-
   const filteredNotifications =
     filter === "payment"
       ? notifications.filter((n) => n.type === "payment")
@@ -104,7 +99,8 @@ export default function NotificationList({
 
   return (
     <div className={styles.notificationsPage}>
-      {/* Sticky Header */}
+      {/* Filters are only useful when there is something to filter */}
+      {notifications.length > 0 && (
       <div className={styles.stickyHeader}>
         <div className={styles.header}>
           {/* Filter Tabs */}
@@ -142,6 +138,7 @@ export default function NotificationList({
           )}
         </div>
       </div>
+      )}
 
       {/* Notifications List */}
       <div className={styles.content}>
@@ -203,23 +200,6 @@ export default function NotificationList({
                     <p className={styles.notificationMessage}>
                       {notification.message}
                     </p>
-                    {notification.actionable && (
-                      <div className={styles.notificationActions}>
-                        <motion.button
-                          whileTap={{ scale: 0.95 }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            // Add action logic here
-                          }}
-                          className={cn(
-                            styles.actionButtonSmall,
-                            styles.actionButtonPrimary,
-                          )}
-                        >
-                          Take Action
-                        </motion.button>
-                      </div>
-                    )}
                   </div>
                   <motion.button
                     whileTap={{ scale: 0.9 }}
@@ -228,6 +208,7 @@ export default function NotificationList({
                       deleteNotification(notification.id);
                     }}
                     className={styles.actionButton}
+                    aria-label={`Delete notification: ${notification.title}`}
                   >
                     <Trash2
                       color="var(--color-on-surface)"

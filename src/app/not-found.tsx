@@ -34,9 +34,9 @@ function NotFoundPageContent() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--color-secondary)] relative overflow-hidden">
+    <div className="h-full overflow-y-auto flex bg-background">
       <motion.div
-        className="relative z-10 px-4 sm:px-6 lg:px-8 w-full max-w-2xl"
+        className="m-auto p-4 sm:px-6 w-full max-w-2xl"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
@@ -77,7 +77,9 @@ function NotFoundPageContent() {
             <div className="w-full sm:w-auto">
               <Button
                 onClick={() => navigate(ROUTES.HOME.path)}
-                className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-on-primary py-3 px-8 rounded-lg font-semibold transition-all"
+                variant="primary"
+                size="lg"
+                className="w-full gap-2"
               >
                 <Home className="w-5 h-5" />
                 Go to Home
@@ -86,16 +88,14 @@ function NotFoundPageContent() {
             <Button
               onClick={() => goBack()}
               icon={ArrowLeft}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 border border-primary text-primary hover:bg-primary/5 py-3 px-8 rounded-lg font-semibold transition-all"
+              variant="outline"
+              size="lg"
+              className="w-full sm:w-auto"
             >
-              {" "}
               Go Back
             </Button>
           </motion.div>
 
-          <p className="mt-6 text-sm text-on-background/60 mb-4">
-            Need help? Contact our support team
-          </p>
         </div>
       </motion.div>
     </div>

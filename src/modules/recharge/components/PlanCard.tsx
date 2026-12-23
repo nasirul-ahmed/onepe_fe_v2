@@ -16,10 +16,11 @@ const PlanCard = ({
     : "NA";
     const sms = plan?.benefits?.sms ? ` | ${plan.benefits?.["sms"]}` : "";
   return (
-    <motion.div
+    <motion.button
+      type="button"
       whileTap={{ scale: 0.98 }}
       onClick={() => onSelect(plan.id)}
-      className={`px-4 py-3 rounded-xl border cursor-pointer transition-all relative ${"border-border hover:bg-muted/50"}`}
+      className="block w-full text-left px-4 py-3 rounded-xl border border-border bg-surface hover:bg-muted/50 cursor-pointer transition-all"
     >
       <div className="flex justify-between items-start mb-2">
         <div className="flex items-center gap-2">
@@ -31,15 +32,15 @@ const PlanCard = ({
           {plan.validity}
         </span>
       </div>
-      <div className="flex text-xs justify-between text-secondary">
+      <div className="flex text-xs flex-wrap justify-between gap-x-3 text-secondary">
         <Typography variant={"p"} className="text-[.75rem]">
           Data: {` ${plan.data}`}
         </Typography>
         <Typography variant={"p"} className="text-[.75rem]">
-          Benifits: {` ${talktime}${sms}`}
+          Benefits: {` ${talktime}${sms}`}
         </Typography>
       </div>
-    </motion.div>
+    </motion.button>
   );
 };
 

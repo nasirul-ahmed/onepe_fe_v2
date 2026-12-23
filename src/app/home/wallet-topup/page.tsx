@@ -1,19 +1,13 @@
 "use client";
 
-import { loadRazorpay } from "@/lib/payments-gateway/razorpay";
 import WalletTopupView from "./WalletTopupView";
 
-interface WalletTopupProps {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}
-
-export default async function WalletTopup({ searchParams }: WalletTopupProps) {
-  const { amount: _amount } = await searchParams;
-  const amount = _amount ? Number(_amount) : undefined;
-
+// Query params (?amount=, ?order_id=) are read inside the view on mount: this is a static export, and an
+// async client component (the previous version) is not supported by React.
+export default function WalletTopup() {
   return (
-    <div className="flex flex-col h-[100dvh] overflow-hidden">
-      <WalletTopupView amount={amount} />
-    </div>
+    <main className="h-full overflow-y-auto">
+      <WalletTopupView />
+    </main>
   );
 }

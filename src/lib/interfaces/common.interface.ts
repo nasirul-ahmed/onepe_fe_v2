@@ -14,3 +14,20 @@ export interface WalletTopup {
   createdAt: Date | string;
   updatedAt: Date | string;
 }
+
+/** GET /wallet/topup/:topupId — amounts are PAISE. */
+export interface TopupStatus {
+  topupId: string;
+  status: "pending" | "success" | "failed" | "refunded" | "expired";
+  /** True once the status will not change any more (anything but pending). */
+  isTerminal: boolean;
+  amount: number;
+  currency: string;
+  gateway: "razorpay" | "cashfree" | "demo";
+  gatewayOrderId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Outcomes the demo gateway can simulate (dev only). */
+export type DemoOutcome = "success" | "failed" | "pending";

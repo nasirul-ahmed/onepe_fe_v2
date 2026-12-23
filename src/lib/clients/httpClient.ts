@@ -10,6 +10,9 @@ const httpClient = axios.create({
 });
 
 let isRefreshing = false;
+// Set once the server rejected the refresh (session gone). Later 401s fail fast instead of each starting another
+// refresh (React Query retries would otherwise hit /auth/refresh ~10 times) until the redirect to /login lands.
+let sessionRejected = false;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let failedQueue: any[] = [];
@@ -34,6 +37,8 @@ httpClient.interceptors.request.use(
         : null;
 
     if (token) {
+      // A rejected session removes the stored token, so a token here means a fresh login: refreshing may resume.
+      sessionRejected = false;
       config.headers.Authorization = `Bearer ${token}`;
       console.log("Token added to request:", config.url);
     } else {
@@ -58,6 +63,8 @@ httpClient.interceptors.response.use(
       !originalRequest._retry &&
       !originalRequest.url.includes("/auth/refresh")
     ) {
+      if (sessionRejected) return Promise.reject(error);
+
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -73,6 +80,7 @@ httpClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
+        // The httpOnly refresh cookie (userId.sessionId) is all the backend needs (M7).
         const response = await axios.post(
           `${BASE_URL}/auth/refresh`,
           {},
@@ -92,10 +100,13 @@ httpClient.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
 
+        // Log out only when the server rejected the session (401). A network error or 5xx during refresh
+        // must not throw the user out; the next request retries. (This used to be `||`, true for any error.)
         if (
-          typeof window !== "undefined" ||
+          typeof window !== "undefined" &&
           (refreshError as AxiosError)?.response?.status === 401
         ) {
+          sessionRejected = true;
           Cookies.remove("authToken");
           localStorage.removeItem("accessToken");
 

@@ -9,7 +9,6 @@ import { useUserProfile } from "@/hooks/useAuth";
 import { Contact, useRechargeStore } from "@/store/recharge-store";
 import { useAddContact, useUserPrefs } from "@/hooks/useUserPrefs";
 import { cleanPhoneNumber } from "@/lib/utils";
-import OfferCard from "@/components/OfferCard";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { detectOperatorCircle } from "@/services/mobileRecharge.service";
@@ -172,18 +171,15 @@ export const RechargeDetailsView = ({ onNext }: Props) => {
   }, []);
 
   return (
-    <div className="p-4 pb-48 overflow-y-auto">
-      {/* Offers */}
-      <div className="mb-2">
-        <OfferCard
-          totalOffers={23}
-          onClick={() => openSheet(SHEET_TYPES.RECHARGE_OFFERS, { offers: [] })}
-        />
-      </div>
+    <div className="p-4 overflow-y-auto">
       {/* Input Section */}
       {/* <div className="bg-surface space-y-4"> */}
       <TextField
         label="Mobile Number"
+        name="mobile-number"
+        type="tel"
+        inputMode="numeric"
+        autoComplete="off"
         value={input}
         onChange={handleInputChange}
         startAdornment="+91"

@@ -1,4 +1,4 @@
-import httpClient from "@/lib/httpClient";
+import httpClient from "@/lib/clients/httpClient";
 
 export async function getAllServices() {
   const { data } = await httpClient.get("/app-services");

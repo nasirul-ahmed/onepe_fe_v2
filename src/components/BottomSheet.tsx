@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 import { Typography } from "./Typography";
 import Button from "./Button";
-import { useAppStore, SHEET_TYPES, type SheetType } from "@/store/app-store";
+import { useAppStore, SHEET_TYPES } from "@/store/app-store";
 import { SheetContent } from "./sheets/SheetContent";
 
 // let sheetRoot: HTMLDivElement | null = null;
@@ -37,20 +37,22 @@ export function BottomSheet({ className }: BottomSheetProps) {
     setMounted(true);
   }, []);
 
-  const getSheetConfig = () => {
+  const getSheetTitle = () => {
     switch (activeSheet) {
       case SHEET_TYPES.PLANS_FILTERS:
-        return { title: "Filters", height: "50vh" };
+        return "Filters";
       case SHEET_TYPES.PLAN_DETAILS:
-        return { title: "Plan Details", height: "50vh" };
+        return "Plan Details";
+      case SHEET_TYPES.DEMO_CHECKOUT:
+        return "Demo payment";
       case SHEET_TYPES.RECHARGE_OFFERS:
-        return { title: "Available Offers", height: "50vh", maxHeight: "90vh" };
+        return "Available Offers";
       default:
-        return { title: "", height: "auto" };
+        return "";
     }
   };
 
-  const { title, height, maxHeight } = getSheetConfig();
+  const title = getSheetTitle();
 
   // Prevent body scroll when sheet is open
   React.useEffect(() => {
@@ -94,12 +96,14 @@ export function BottomSheet({ className }: BottomSheetProps) {
       {/* Bottom Sheet */}
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-center">
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={title || "Options"}
           className={cn(
-            "relative w-full bg-surface rounded-t-3xl shadow-elevation-3",
+            "relative flex flex-col w-full max-w-[var(--app-max-width)] max-h-[85dvh] bg-surface rounded-t-3xl shadow-elevation-3",
             "animate-slide-up duration-300 ease-standard",
             className,
           )}
-          style={{ height: height, maxHeight: maxHeight ?? "100vh" }}
         >
           {/* Drag Handle */}
           {/* <div className="flex justify-center pt-2 cursor-grab active:cursor-grabbing">
@@ -118,8 +122,9 @@ export function BottomSheet({ className }: BottomSheetProps) {
             )}
             <Button
               onClick={closeSheet}
+              aria-label="Close"
               className={cn(
-                "p-2 rounded-full bg-surface-variant text-on-surface-variant",
+                "h-11 w-11 p-0 rounded-full bg-surface-variant text-on-surface-variant",
                 "hover:bg-surface-variant/80 active:scale-95 transition-all",
                 !title && "ml-auto",
               )}
@@ -132,8 +137,7 @@ export function BottomSheet({ className }: BottomSheetProps) {
 
           {/* Content - Dynamically loaded based on activeSheet */}
           <div
-            className="px-4 pb-6 overflow-y-auto"
-            style={{ maxHeight: `calc(${height} - 80px)` }}
+            className="flex-1 min-h-0 overflow-y-auto px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
           >
             <SheetContent sheetId={activeSheet} />
           </div>

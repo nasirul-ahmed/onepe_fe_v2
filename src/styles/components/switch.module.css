@@ -4,7 +4,7 @@
   align-items: center;
   gap: 0.75rem;
   cursor: pointer;
-  height: 1rem;
+  min-height: 2.75rem;
 }
 
 .containerDisabled {
@@ -20,6 +20,13 @@
   transition: all 0.2s ease-in-out;
   border: 1px solid;
   outline: none;
+}
+
+/* The track is 26px high; this extends the touch target to 44px without changing how it looks. */
+.switchBase::before {
+  content: "";
+  position: absolute;
+  inset: -0.625rem 0;
 }
 
 .switchBase:focus {
@@ -48,24 +55,13 @@
 
 /* Track states */
 .switchOn {
-  background-color: rgb(59 130 246);
-  border-color: rgb(59 130 246);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .switchOff {
-  background-color: rgb(229 231 235);
-  border-color: rgb(209 213 219);
-}
-
-/* Dark mode track states */
-.dark .switchOn {
-  background-color: rgb(37 99 235);
-  border-color: rgb(37 99 235);
-}
-
-.dark .switchOff {
-  background-color: rgb(75 85 99);
-  border-color: rgb(107 114 128);
+  background-color: var(--color-outline);
+  border-color: var(--color-outline);
 }
 
 /* Switch thumb */

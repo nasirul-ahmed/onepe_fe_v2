@@ -1,4 +1,4 @@
-import httpClient from "@/lib/httpClient";
+import httpClient from "@/lib/clients/httpClient";
 
 export enum PlanType {
   PREPAID = "prepaid",

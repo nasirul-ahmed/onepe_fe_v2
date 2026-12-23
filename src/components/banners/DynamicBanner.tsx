@@ -20,8 +20,11 @@ export default function DynamicBanner({ banner }: { banner: BaseBanner }) {
     console.error("Invalid props for", banner.component, parsed.error);
     return null;
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const props: any = parsed.data;
+  // The button's target can come with the props or as the banner's first event (see CreateBannerDto).
+  const props = {
+    ...parsed.data,
+    action: parsed.data.action ?? banner.data.events?.[0]?.action,
+  };
   return (
     <div className="">
       <Suspense fallback={<OnepeLiquidLoader />}>

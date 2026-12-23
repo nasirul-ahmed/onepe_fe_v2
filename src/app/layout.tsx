@@ -4,13 +4,12 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import PageTransition from "@/components/PageTransition";
 import AuthProvider from "@/components/providers/AuthProvider";
 import { QueryProvider } from "@/components/providers/QueryProvider";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 import React, { Suspense } from "react";
 import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
 import { Work_Sans } from "next/font/google";
-import { LoaderProvider } from "@/components/providers/LoaderProvider";
 import OnepeLiquidLoader from "@/components/OnePeLoader";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -32,24 +31,26 @@ export const metadata: Metadata = {
   description: "Modern financial app for all your payment needs",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover", // needed for the safe-area insets used by the header, footer and sheets
+};
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <head>
-        <meta charSet="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      </head>
+    // next-themes sets the theme class on <html> before React hydrates, so that difference is expected.
+    <html lang="en" suppressHydrationWarning>
       <body
         className={cn(workSans.className, rocky.variable, workSans.variable)}
       >
         <Suspense fallback={<OnepeLiquidLoader />}>
           <ThemeProvider>
             <QueryProvider>
-              <LoaderProvider />
               <AuthProvider>
                 <AppLayout>
                   <PageTransition>{children}</PageTransition>

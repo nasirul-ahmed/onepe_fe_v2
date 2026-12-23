@@ -2,41 +2,22 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import {
-  Shield,
-  Bell,
-  Moon,
-  Sun,
-  ChevronRight,
-  Edit,
-  Phone,
-  Mail,
-  MapPin,
-  Award,
-  Wallet,
-  Send,
-} from "lucide-react";
+import { Bell, Moon, Sun, ChevronRight, Phone, Mail } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import ContentLayout from "@/components/ContentLayout";
-import Button from "@/components/Button";
 import { cn } from "@/lib/utils";
 import styles from "@/styles/pages/profile.module.css";
 import Switch from "@/components/Switch";
 import { useLogout, useUserProfile } from "@/hooks/useAuth";
 import { useNavigation } from "@/hooks/useNavigate";
 import { useAuthStore } from "@/store/auth-store";
-import {
-  ProfileIcon1,
-  ProfileIcon2,
-  ProfileIcon3,
-  ProfileIcon4,
-  ProfileIcon5,
-} from "@/components/ProfileIcons";
+import { ProfileIcon5 } from "@/components/ProfileIcons";
+import { ROUTE_PATHS } from "@/config/routes";
 
 export default function ProfileContent() {
   const { theme, toggleTheme } = useTheme();
   const { navigate } = useNavigation();
-  const { data: user } = useUserProfile();
+  const { data: user, isLoading: isUserLoading } = useUserProfile();
   const { mutate: logout } = useLogout();
   const onLogout = useAuthStore().onLogout;
 
@@ -75,36 +56,18 @@ export default function ProfileContent() {
     },
   };
 
+  // Only destinations that exist. Security, Offers and Refer & Earn return when their screens are built.
   const profileMenuItems = [
-    // { icon: Languages, label: "Change Language", badge: "New" },
-    {
-      icon: Shield,
-      label: "Security & Privacy",
-      badge: null,
-      route: "/profile/security",
-    },
     {
       icon: Bell,
       label: "Manage Notifications",
-      badge: "New",
-      route: "/profile/manage-notifications",
+      route: ROUTE_PATHS.MANAGE_NOTIFICATIONS,
     },
-    {
-      icon: Award,
-      label: "Offers & Cashback",
-      badge: "5",
-      route: "/profile/offers",
-    },
-    { icon: Send, label: "Refer & Earn", route: "/refer" },
   ];
 
   const fullName =
-    `${user?.firstName || ""} ${user?.lastName || ""}`.trim() || "User";
-  const initials = fullName
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase();
+    `${user?.firstName || ""} ${user?.lastName || ""}`.trim() ||
+    (isUserLoading ? "Loading..." : "User");
 
   return (
     <ContentLayout>
@@ -123,24 +86,11 @@ export default function ProfileContent() {
             <div className={styles.userInfo}>
               <div className={styles.avatarContainer}>
                 <ProfileIcon5 />
-                {/* <div className={styles.avatar}>{initials}</div> */}
-                {/* <div className={styles.verificationBadge}>
-                  <Shield className={styles.verificationIcon} />
-                </div> */}
               </div>
               <div className={styles.userDetails}>
                 <h1 className={styles.userName}>{fullName}</h1>
-                <div className={styles.userBadges}>
-                  <span className={styles.kycBadge}>KYC Verified</span>
-                </div>
               </div>
             </div>
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              className={styles.editButton}
-            >
-              <Edit />
-            </motion.button>
           </div>
 
           {/* User Details */}
@@ -162,35 +112,6 @@ export default function ProfileContent() {
                 <p className={styles.contactLabel}>Mobile Number</p>
               </div>
             </div>
-
-            <div className={styles.contactItem}>
-              <MapPin className={styles.contactIcon} />
-              <div>
-                <p className={styles.contactValue}>India</p>
-                <p className={styles.contactLabel}>Country</p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Quick Stats */}
-        <motion.div variants={itemVariants} className={styles.quickStats}>
-          <div className={styles.statCard}>
-            <div className={styles.statHeader}>
-              <Wallet className={styles.statIcon} />
-              <span className={styles.statPeriod}>This Month</span>
-            </div>
-            <h3 className={styles.statValue}>₹0</h3>
-            <p className={styles.statLabel}>Total Spent</p>
-          </div>
-
-          <div className={cn(styles.statCard, styles.statCardGreen)}>
-            <div className={styles.statHeader}>
-              <Award className={styles.statIcon} />
-              <span className={styles.statPeriod}>Available</span>
-            </div>
-            <h3 className={styles.statValue}>₹0</h3>
-            <p className={styles.statLabel}>Cashback Earned</p>
           </div>
         </motion.div>
 
@@ -214,7 +135,11 @@ export default function ProfileContent() {
               </div>
             </div>
             <div className="h-full">
-              <Switch checked={theme === "dark"} onChange={toggleTheme} />
+              <Switch
+                aria-label="Dark mode"
+                checked={theme === "dark"}
+                onChange={toggleTheme}
+              />
             </div>
           </div>
         </motion.div>
@@ -235,9 +160,6 @@ export default function ProfileContent() {
                   <span className={styles.menuItemLabel}>{item.label}</span>
                 </div>
                 <div className={styles.menuItemRight}>
-                  {item.badge && (
-                    <span className={styles.menuItemBadge}>{item.badge}</span>
-                  )}
                   <ChevronRight className={styles.menuItemChevron} />
                 </div>
               </motion.button>
@@ -248,12 +170,8 @@ export default function ProfileContent() {
         {/* Action Buttons */}
         <motion.div
           variants={itemVariants}
-          className={cn(styles.actionButtons, "pb-30")}
+          className={cn(styles.actionButtons, "pt-2")}
         >
-          <Button className={styles.supportButton} variant="outline">
-            Help & Support
-          </Button>
-
           <motion.button
             whileTap={{ scale: 0.98 }}
             className={styles.signOutButton}

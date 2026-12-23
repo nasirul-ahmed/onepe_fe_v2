@@ -55,7 +55,7 @@ const typographyVariants = cva("", {
       secondary: "text-[var(--color-secondary)]",
       destructive: "text-destructive",
       accent: "text-accent-foreground",
-      success: "text-green-600 dark:text-green-500",
+      success: "text-success",
       warning: "text-yellow-600 dark:text-yellow-500",
     },
   },

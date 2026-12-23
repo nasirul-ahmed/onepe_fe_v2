@@ -26,9 +26,8 @@ export default function PromoBanner({
   action,
 }: PromoBannerProps) {
   const { handleAction } = useDeepLink();
-  //border-solid outline outline-[var(--color-on-surface)]
   return (
-    <div className="p-4 my-2 rounded-xl shadow-xl shadow-(color-[var(--color-on-background)]) bg-[var(--color-secondary)]">
+    <div className="p-4 my-2 rounded-xl shadow-xl shadow-(color-[var(--color-on-background)]) bg-surface-2 text-on-surface">
       <img
         src={imageUrl}
         alt={title}
@@ -36,13 +35,16 @@ export default function PromoBanner({
         onError={(e) => (e.currentTarget.style.display = "none")}
       />
       <h2 className="text-lg font-bold mt-2">{title}</h2>
-      {subtitle && <p className="text-sm text-gray-600">{subtitle}</p>}
-      <button
-        onClick={() => handleAction("deep_link://profile")}
-        className="mt-3 px-4 py-2 bg-blue-500 text-white rounded"
-      >
-        {ctaText}
-      </button>
+      {subtitle && <p className="text-sm text-on-surface-variant">{subtitle}</p>}
+      {action && (
+        <button
+          type="button"
+          onClick={() => handleAction(action)}
+          className="mt-3 min-h-11 px-4 bg-primary text-on-primary rounded-lg text-sm font-semibold"
+        >
+          {ctaText}
+        </button>
+      )}
     </div>
   );
 }

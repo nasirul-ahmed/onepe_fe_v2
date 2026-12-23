@@ -2,7 +2,9 @@
 
 import React from "react";
 import Button from "@/components/Button";
+import ErrorState from "@/components/ErrorState";
 import SectionHeader from "@/components/SectionHeader";
+import SkeletonList from "@/components/SkeletonList";
 import TextField from "@/components/TextField";
 import { Typography } from "@/components/Typography";
 import { SHEET_TYPES, useAppStore } from "@/store/app-store";
@@ -16,34 +18,40 @@ import {
 import PlanCard from "../components/PlanCard";
 import { useRechargeStore } from "@/store/recharge-store";
 import { useNavigation } from "@/hooks/useNavigate";
-import { capitalize } from "@/lib/utils";
+import { cn, formatCircle } from "@/lib/utils";
 import { useMobilePlans } from "@/hooks/useRecharge";
+import {
+  ALL_PLANS_TAB,
+  countActiveFilters,
+  filterPlans,
+  getDataOptions,
+  getPlanTabs,
+  NO_PLAN_FILTERS,
+  type PlanFilters,
+} from "../planFilters";
 
 interface SelectPlanViewProps {
   onSelect: (planId: string) => void;
 }
 
-// const FILTER_CHIPS = [
-//   "Unlimited 5G + 2 GB/day Data",
-//   "28 Days Validity",
-//   "1.5 GB/day Data",
-//   "84 Days Validity",
-// ];
-
-const TABS = ["Popular", "Data Packs", "True 5G Unlimited", "Entertainment"];
-
 function SelectPlanView({ onSelect }: SelectPlanViewProps) {
   const { navigate, goBack } = useNavigation();
 
   const [search, setSearch] = React.useState("");
-  const [activeTab, setActiveTab] = React.useState(0);
-  const [activeFilters, setActiveFilters] = React.useState<string[]>([]);
+  const [activeTab, setActiveTab] = React.useState(ALL_PLANS_TAB);
+  const [filters, setFilters] = React.useState<PlanFilters>(NO_PLAN_FILTERS);
 
   const { openSheet } = useAppStore();
-  const { selectedContact, selectedPlan, setSelectedPlan, reset } =
+  const { selectedContact, setSelectedPlan, reset } =
     useRechargeStore();
 
-  const { data: plans = [], isLoading } = useMobilePlans({
+  const {
+    data: plans = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useMobilePlans({
     operatorId: selectedContact?.operator,
     circleId: selectedContact?.circle,
   });
@@ -55,24 +63,13 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
     }
   }, [selectedContact]);
 
-  const toggleFilter = (f: string) =>
-    setActiveFilters((prev) =>
-      prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f],
-    );
+  const tabs = React.useMemo(() => getPlanTabs(plans), [plans]);
+  const activeFilterCount = countActiveFilters(filters);
 
-  const filteredPlans = React.useMemo(() => {
-    return plans.filter((p) => {
-      if (!search) return true;
-
-      const q = search.toLowerCase();
-
-      return (
-        p.amount.toString().includes(q) ||
-        p.data?.toLowerCase().includes(q) ||
-        p.validity?.toLowerCase().includes(q)
-      );
-    });
-  }, [plans, search]);
+  const filteredPlans = React.useMemo(
+    () => filterPlans(plans, { tab: activeTab, search, filters }),
+    [plans, activeTab, search, filters],
+  );
 
   const recommendedPlan = React.useMemo(() => {
     return plans.find((p) => [349, 399].includes(p.amount));
@@ -85,7 +82,7 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
   }, [plans]);
 
   const onSelectPlan = (planId: string) => {
-    const _plan = filteredPlans.find((plan) => plan.id === planId);
+    const _plan = plans.find((plan) => plan.id === planId);
 
     if (!_plan) {
       console.log("No plan found for id - ", planId);
@@ -101,11 +98,40 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
     openSheet(SHEET_TYPES.PLAN_DETAILS, { planDetails: recommendedPlan });
   };
 
+  const renderPlans = () => {
+    if (isLoading) return <SkeletonList count={5} />;
+    if (isError) {
+      return (
+        <ErrorState
+          message="Couldn't load plans for this number."
+          onRetry={() => refetch()}
+          isRetrying={isFetching}
+        />
+      );
+    }
+    if (filteredPlans.length === 0) {
+      return (
+        <p className="py-12 text-center text-on-surface-variant text-sm">
+          {plans.length === 0
+            ? "No plans available for this operator and circle."
+            : "No plans match your search or filters."}
+        </p>
+      );
+    }
+    return (
+      <div className="grid gap-2 md:grid-cols-2">
+        {filteredPlans.map((plan) => (
+          <PlanCard key={plan.id} plan={plan} onSelect={onSelectPlan} />
+        ))}
+      </div>
+    );
+  };
+
   if (!selectedContact) return null;
 
   return (
-    <div className="flex-1 flex flex-col relative min-h-0 h-full w-full animate-in slide-in-from-right duration-300">
-      {/* <div className="flex-1 flex flex-col min-h-0 w-full relative"> */}
+    // The whole screen scrolls: a pinned header would leave no room for plans on short screens.
+    <div className="flex-1 min-h-0 w-full overflow-y-auto">
       {/* Select Number card and basic details  */}
       <div className="flex-none">
         <div className="bg-on-secondary p-4 mx-4 my-2 rounded-xl">
@@ -124,28 +150,25 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
               </div>
             </div>
             <div className="flex flex-col justify-center">
-              <div className="flex gap-1 justify-end items-end">
+              <div className="flex flex-col items-end text-right">
                 {selectedContact.operator && (
                   <Typography variant={"p"}>
-                    {selectedContact?.operator}
+                    {selectedContact.operator}
                   </Typography>
                 )}
                 {selectedContact.circle && (
-                  <Typography variant={"p"}>
-                    {`(${capitalize(
-                      selectedContact?.circle?.replace("_", " ") || "",
-                    )})`}
+                  <Typography variant={"small"} className="text-right text-on-surface-variant">
+                    {formatCircle(selectedContact.circle)}
                   </Typography>
                 )}
               </div>
-              <Typography
+              <button
+                type="button"
                 onClick={goBack}
-                variant={"p"}
-                textColor={"primary"}
-                className="text-right"
+                className="min-h-11 self-end pl-4 text-sm font-medium text-primary"
               >
-                {"Change"}
-              </Typography>
+                Change
+              </button>
             </div>
           </div>
 
@@ -173,20 +196,20 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
                 <Typography variant={"p"} className="block truncate">
                   {recommendedPlan?.description || ""}
                 </Typography>
-                <Typography
+                <button
+                  type="button"
                   onClick={openPlanDetailSheet}
-                  variant={"p"}
-                  textColor={"primary"}
+                  className="min-h-11 self-start pr-4 text-sm font-medium text-primary"
                 >
                   Plan Details
-                </Typography>
+                </button>
               </div>
-              <div></div>
             </div>
           )}
         </div>
 
         {/* Quick Data Recharges */}
+        {quickRecharges.length > 0 && (
         <div className="flex flex-col gap-1 mt-2 px-4">
           <Typography variant={"p"} weight={"medium"} className="">
             Quick Recharges
@@ -196,7 +219,7 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
               <button
                 key={qr.id}
                 onClick={() => onSelectPlan(qr.id)}
-                className="shrink-0 flex items-center gap-1 border border-[var(--color-border)] rounded-full px-2 py-1 text-sm text-on-surface bg-surface active:bg-surface-variant transition-colors"
+                className="shrink-0 flex items-center gap-1 border border-[var(--color-border)] rounded-full min-h-11 px-4 text-sm text-on-surface bg-surface active:bg-surface-variant transition-colors"
               >
                 <Typography variant={"p"} className="text-[.7rem]">
                   {qr.data} {" | " + qr.validity}
@@ -206,12 +229,15 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
             ))}
           </div>
         </div>
+        )}
 
         {/* Search plans */}
-        <div className="flex-1 flex items-center gap-2 w-full mt-2 mx-2 px-2">
-          <div className="flex-1 flex gap-1 items-center bg-surface rounded-full">
+        <div className="flex items-center gap-2 w-full mt-2 px-4">
+          <div className="flex-1 min-w-0 flex gap-1 items-center bg-surface rounded-full">
             <TextField
-              type="text"
+              type="search"
+              fullWidth
+              aria-label="Search plans"
               placeholder="Search e.g. 299 or 28 days"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -228,46 +254,56 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              openSheet(SHEET_TYPES.PLANS_FILTERS);
+              openSheet(SHEET_TYPES.PLANS_FILTERS, {
+                filters,
+                dataOptions: getDataOptions(plans),
+                onApply: setFilters,
+              });
             }}
-            className="p-4 flex items-center justify-center rounded-full bg-surface active:bg-surface-variant transition-colors"
+            aria-label={
+              activeFilterCount > 0
+                ? `Filter plans, ${activeFilterCount} active`
+                : "Filter plans"
+            }
+            className="relative h-11 w-11 shrink-0 p-0 flex items-center justify-center rounded-full bg-surface active:bg-surface-variant transition-colors"
           >
             <SlidersHorizontal size={22} className="text-on-surface-variant" />
+            {activeFilterCount > 0 && (
+              <span
+                className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-on-primary"
+                aria-hidden="true"
+              >
+                {activeFilterCount}
+              </span>
+            )}
           </Button>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex overflow-x-auto scrollbar-hide border-b border-[var(--color-border)]">
-          {TABS.map((tab, i) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(i)}
-              className={[
-                "shrink-0 px-4 py-2.5 text-xs font-semibold transition-colors relative",
-                activeTab === i ? "text-primary" : "text-on-surface-variant",
-              ].join(" ")}
-            >
-              {tab}
-              {activeTab === i && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ── Plan list ── */}
-      <div className="flex-1 overflow-y-auto scrollbar-hide mt-2 px-4 bg-surface pb-48 space-y-2">
-        {filteredPlans.length > 0 ? (
-          filteredPlans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} onSelect={onSelectPlan} />
-          ))
-        ) : (
-          <div className="py-12 text-center text-on-surface-variant text-sm">
-            {`No plans found for ${search}`}
+        {/* Plan categories */}
+        {plans.length > 0 && (
+          <div className="mt-2 flex overflow-x-auto scrollbar-hide border-b border-border">
+            {tabs.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                aria-pressed={activeTab === tab}
+                onClick={() => setActiveTab(tab)}
+                className={cn(
+                  "shrink-0 min-h-11 px-4 text-sm font-semibold transition-colors border-b-2",
+                  activeTab === tab
+                    ? "border-primary text-primary"
+                    : "border-transparent text-on-surface-variant",
+                )}
+              >
+                {tab}
+              </button>
+            ))}
           </div>
         )}
       </div>
+
+      {/* ── Plan list ── */}
+      <div className="px-4 py-3">{renderPlans()}</div>
     </div>
   );
 }

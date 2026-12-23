@@ -9,6 +9,7 @@ export interface WalletTransaction {
 }
 
 interface WalletState {
+  /** Available balance in PAISE, as returned by /wallet/balance. Display with formatPaise(). */
   balance: number;
   walletHistory: WalletTransaction[];
   setBalance: (balance: number) => void;

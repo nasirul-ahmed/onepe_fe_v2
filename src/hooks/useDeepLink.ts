@@ -1,5 +1,5 @@
 import { useNavigation } from "@/hooks/useNavigate";
-import { ROUTE_PATHS } from "@/config/routes";
+import { RouteUtils } from "@/config/routes";
 import { isValidUrl } from "@/lib/utils";
 import { FRONTEND_BASE_URL } from "@/config";
 
@@ -20,8 +20,7 @@ export const useDeepLink = () => {
           const search = url.search;
 
           // Still verify the path exists before navigating
-          const validPaths = Object.values(ROUTE_PATHS);
-          if (validPaths.includes(path)) {
+          if (RouteUtils.resolve(path)) {
             navigate(`${path}${search}`);
             return;
           }
@@ -31,6 +30,11 @@ export const useDeepLink = () => {
         window.open(action, "_blank", "noopener,noreferrer");
       }
 
+      return;
+    }
+
+    if (action.startsWith("/")) {
+      navigate(action); // ignores paths that are not app routes
       return;
     }
 
@@ -44,9 +48,7 @@ export const useDeepLink = () => {
         const search = url.search; // "?offerId=123"
 
         // Check if path exists in our configuration
-        const validPaths = Object.values(ROUTE_PATHS);
-
-        if (validPaths.includes(path)) {
+        if (RouteUtils.resolve(path)) {
           navigate(`${path}${search}`);
         } else {
           console.warn(

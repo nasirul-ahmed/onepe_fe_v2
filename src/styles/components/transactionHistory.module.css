@@ -65,7 +65,7 @@
   left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--color-on-surafce);
+  color: var(--color-on-surface-variant);
   width: 1rem;
   height: 1rem;
 }
@@ -98,6 +98,8 @@
 }
 
 .filterButton {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0.5rem 1rem;
   border-radius: 50px;
   font-size: 0.875rem;
@@ -177,7 +179,7 @@
 
 .transactionSubtitle {
   font-size: 0.875rem;
-  color: var(--color-on-surafce);
+  color: var(--color-on-surface-variant);
   margin: 0;
 }
 
@@ -261,7 +263,7 @@
 }
 
 .emptyStateText {
-  color: var(--color-on-surafce);
+  color: var(--color-on-surface-variant);
 }
 
 /* Dark Mode Support */

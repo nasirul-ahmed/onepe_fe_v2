@@ -1,5 +1,5 @@
 import HomeView from "./HomeView";
-import { getQueryClient } from "@/lib/getQueryClient";
+import { getQueryClient } from "@/lib/clients/getQueryClient";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { cookies } from "next/headers";
 import { APP_BANNERS_QUERY_KEYS } from "@/hooks/useBanners";

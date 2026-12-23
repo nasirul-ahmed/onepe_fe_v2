@@ -2,115 +2,88 @@
 
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
-import { Bell, Sun, Moon, Search, ArrowLeft } from "lucide-react";
+import { ArrowLeft, Bell, type LucideIcon, Moon, Search, Sun } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
 import { RouteUtils, ROUTE_PATHS } from "@/config/routes";
 import { useNavigation } from "@/hooks/useNavigate";
-import { navItems } from "./Footer";
+
+interface HeaderActionProps {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+}
+
+/** A 32px circle inside a 44px touch target. */
+function HeaderAction({ icon: Icon, label, onClick }: HeaderActionProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-on-surface-variant">
+        <Icon size={16} aria-hidden="true" />
+      </span>
+    </button>
+  );
+}
 
 const Header = () => {
-  const { navigate, goBack } = useNavigation(); // ← use goBack, not navigate
+  const { navigate, goBack } = useNavigation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [mounted, setMounted] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
+  // The theme is only known in the browser, so the header waits for it.
   useEffect(() => setMounted(true), []);
 
-  if (!mounted) return null;
-  if (pathname === "/") return null;
+  if (!mounted || pathname === "/") return null;
 
-  const isNavPages = navItems.map(nav => nav.id).includes(pathname);
-  const showBackButton = RouteUtils.requiresBackButton(pathname);
+  const isDark = resolvedTheme === "dark";
 
   return (
-    <motion.nav
-      initial={{ y: -50, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      className="sticky top-0 z-50 backdrop-blur-lg shadow-sm"
+    <nav
+      aria-label="Page"
+      className="shrink-0 border-b border-outline-variant bg-background pt-[env(safe-area-inset-top)]"
     >
-      <div className="px-4 py-3">
-        <div className="flex justify-between items-center">
-          {/* Left side */}
-          <div className="flex items-center">
-            {showBackButton ? (
-              <>
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  onClick={goBack} // ← pops the stack, never pushes
-                  className="p-2 rounded-full hover:bg-muted transition-colors"
-                  aria-label="Go back"
-                >
-                  <ArrowLeft size={18} className="text-on-surface" />
-                </motion.button>
-                <h1 className="font-semibold text-lg text-on-surface truncate flex-1 max-w-[160px] xs:max-w-[120px] sm:max-w-xs md:max-w-sm">
-                  {RouteUtils.getRouteName(pathname, searchParams)}
-                </h1>
-              </>
-            ) : isNavPages ? (
-              <div className="mt-2 flex items-center space-x-2">
-                {/* <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm font-bold">1P</span>
-                </div> */}
-                <div>
-                  <h1 className="font-rocky font-bold text-sm text-on-surface">Onepe</h1>
-                  {/* <p className="text-xs text-secondary -mt-1">
-                    True payment partner!
-                  </p> */}
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-3">
-                <motion.button
-                  onClick={() => navigate(ROUTE_PATHS.HOME)}
-                  whileTap={{ scale: 0.95 }}
-                  className="p-2 rounded-full hover:bg-muted transition-colors"
-                >
-                  <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">1P</span>
-                  </div>
-                </motion.button>
-                <h1 className="font-semibold text-lg text-on-surface truncate flex-1 max-w-[160px] xs:max-w-[120px] sm:max-w-xs md:max-w-sm">
-                  {RouteUtils.getRouteName(pathname, searchParams)}
-                </h1>
-              </div>
-            )}
-          </div>
-
-          {/* Right side */}
-          <div className="flex items-center space-x-2">
-            <motion.button
-              onClick={() => navigate(ROUTE_PATHS.SEARCH)}
-              whileTap={{ scale: 0.95 }}
-              className="p-2 rounded-full bg-muted hover:bg-border text-secondary hover:text-on-surface transition-colors"
-              aria-label="Search"
+      <div className="flex min-h-14 items-center justify-between gap-2 px-2">
+        <div className="flex min-w-0 flex-1 items-center">
+          {RouteUtils.requiresBackButton(pathname) && (
+            <button
+              type="button"
+              onClick={goBack}
+              aria-label="Go back"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
             >
-              <Search size={16} />
-            </motion.button>
+              <ArrowLeft size={20} aria-hidden="true" />
+            </button>
+          )}
+          {pathname === ROUTE_PATHS.HOME ? (
+            <h1 className="px-2 pt-3 font-rocky text-xs font-bold leading-none text-on-surface">Onepe</h1>
+          ) : (
+            <h1 className="truncate px-2 text-base font-semibold text-on-surface sm:text-lg">
+              {RouteUtils.getRouteName(pathname, searchParams)}
+            </h1>
+          )}
+        </div>
 
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="p-2 rounded-full bg-muted hover:bg-border text-secondary hover:text-on-surface transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-            </motion.button>
-
-            <motion.button
-              onClick={() => navigate(ROUTE_PATHS.NOTIFICATIONS)}
-              whileTap={{ scale: 0.95 }}
-              className="p-2 rounded-full bg-muted hover:bg-border text-secondary hover:text-on-surface transition-colors relative"
-              aria-label="Notifications"
-            >
-              <Bell size={16} />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-error rounded-full" />
-            </motion.button>
-          </div>
+        <div className="flex shrink-0 items-center">
+          <HeaderAction icon={Search} label="Search" onClick={() => navigate(ROUTE_PATHS.SEARCH)} />
+          <HeaderAction
+            icon={isDark ? Sun : Moon}
+            label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+          />
+          <HeaderAction
+            icon={Bell}
+            label="Notifications"
+            onClick={() => navigate(ROUTE_PATHS.NOTIFICATIONS)}
+          />
         </div>
       </div>
-    </motion.nav>
+    </nav>
   );
 };
 

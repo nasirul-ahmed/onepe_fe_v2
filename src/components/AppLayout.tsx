@@ -1,67 +1,51 @@
 "use client";
 
-import React, { ReactNode, Suspense } from "react";
+import React, { ReactNode, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import Header from "./Header";
 import Footer from "./Footer";
-import MobileOnlyMessage from "./MobileOnly";
-import styles from "@/styles/components/appLayout.module.css";
-import { usePathname } from "next/navigation";
-import config from "@/config/config.json";
 import SplashScreen from "./SplashScreen";
-import { useNavigation } from "@/hooks/useNavigate";
-import OnepeLiquidLoader from "./OnePeLoader";
 import { BottomSheet } from "./BottomSheet";
 import ModalContainer from "./ModalContainer";
+import config from "@/config/config.json";
+import { ROUTE_PATHS } from "@/config/routes";
 import { useAndroidBackHandler } from "@/hooks/useAndroindBackHandler";
+import { useNavigation } from "@/hooks/useNavigate";
+import styles from "@/styles/components/appLayout.module.css";
 
-interface IAppLayoutInputProps {
-  children: ReactNode;
-}
+const SPLASH_SHOWN_KEY = "splash_shown";
 
-const AppLayout = ({ children }: IAppLayoutInputProps) => {
+const AppLayout = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   const dontShowNavs = config.dontShowNavsOn.includes(pathname);
   const [showSplash, setShowSplash] = React.useState(true);
   const { navigate } = useNavigation();
-  
-  useAndroidBackHandler();
-  
-  React.useEffect(() => {
-    if (sessionStorage.getItem("splash_shown")) {
-      setShowSplash(false);
-    }
 
-    if (pathname === "/") {
-      navigate("/home");
-    }
+  useAndroidBackHandler();
+
+  React.useEffect(() => {
+    if (sessionStorage.getItem(SPLASH_SHOWN_KEY)) setShowSplash(false);
+    if (pathname === "/") navigate(ROUTE_PATHS.HOME);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on launch
   }, []);
 
-  const handleSplashComplete = () => {
-    sessionStorage.setItem("splash_shown", "true");
+  // Stable, so a re-render doesn't restart the splash timer.
+  const handleSplashComplete = useCallback(() => {
+    sessionStorage.setItem(SPLASH_SHOWN_KEY, "true");
     setShowSplash(false);
-  };
+  }, []);
 
   if (showSplash) {
     return <SplashScreen onComplete={handleSplashComplete} />;
   }
 
   return (
-    <div className="min-height-screen">
-      <div className="hidden lg:flex fixed inset-0 z-[100] bg-white dark:bg-slate-900 items-center justify-center p-6 text-center">
-        <MobileOnlyMessage />
-      </div>
-      <div className="block lg:hidden">
-        <div className={styles.appLayout} data-auth-page={dontShowNavs}>
-          {/* <Suspense fallback={<OnepeLiquidLoader />}> */}
-          <Header />
-          <div className={styles.scrollableContent}>{children}</div>
-          {/* Global Bottom Sheet */}
-          <BottomSheet />
-          <ModalContainer />
-          {/* </Suspense> */}
-          <Footer />
-        </div>
-      </div>
+    <div className={styles.appLayout} data-auth-page={dontShowNavs}>
+      <Header />
+      <div className={styles.scrollableContent}>{children}</div>
+      <BottomSheet />
+      <ModalContainer />
+      <Footer />
     </div>
   );
 };

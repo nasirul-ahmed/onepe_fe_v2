@@ -26,13 +26,19 @@
   padding: 4px 0;
 }
 
-/* 4 columns x 2 rows */
+/* 4 columns x 2 rows; one row of 8 from small tablets up. minmax(0, …) stops long names widening a column. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
   width: 100%;
   box-sizing: border-box
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
 }
 
 .modalGrid {
@@ -45,8 +51,9 @@
 .tile {
   position: relative;
   width: 100%;
-  /* SQUARE SHAPE */
+  /* Square, but taller when a two-line name needs it (narrow phones). */
   aspect-ratio: 1.01 / 1;
+  min-height: 4.75rem;
 
   display: flex;
   flex-direction: column;
@@ -89,10 +96,17 @@
   -webkit-line-clamp: 2; /* Wraps to 2 lines, then dots (...) */
   -webkit-box-orient: vertical;
   overflow: hidden;
-  /* word-break: break-word; */
+  flex-shrink: 0;
   width: 100%;
   margin-top: auto;
   margin-bottom: auto;
+}
+
+/* Smallest phones: keeps "Electricity" on one line. */
+@media (max-width: 359px) {
+  .tileName {
+    font-size: 0.625rem;
+  }
 }
 
 .hotBadge {

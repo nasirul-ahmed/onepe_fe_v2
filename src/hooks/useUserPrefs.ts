@@ -2,6 +2,7 @@ import {
   addNewContact,
   deleteContact,
   getUserPreference,
+  updateNotificationPreferences,
 } from "@/services/user.services";
 import { Contact } from "@/store/recharge-store";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +11,16 @@ export function useUserPrefs() {
   return useQuery({
     queryKey: ["userPreferences", "userPreference"],
     queryFn: () => getUserPreference(),
+  });
+}
+
+export function useUpdateNotificationPreferences() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateNotificationPreferences,
+    // The response is the saved state, so the switches show what the server holds.
+    onSuccess: (saved) =>
+      queryClient.setQueryData(["userPreferences", "userPreference"], saved),
   });
 }
 

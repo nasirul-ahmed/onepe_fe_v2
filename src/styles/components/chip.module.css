@@ -3,22 +3,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 2.75rem;
   padding: .3rem .4rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-outline-variant);
   border-radius: 1.2rem;
-  background: white;
+  background: var(--color-surface);
   cursor: pointer;
   /* min-width: 80px; */
 }
 
-:global(.dark) .chip {
-  background: rgb(197, 197, 197);
-  color: #e5e7eb;
-}
-
 .label {
   font-weight: 600;
-  color: #1f2937;
+  color: var(--color-on-surface);
   white-space: nowrap;
 }
 
@@ -26,14 +22,10 @@
   position: absolute;
   top: -10px;
   right: -10px;
-  background: #10b981; /* Green for popular */
-  color: white;
+  background: var(--color-success);
+  color: var(--color-on-success);
   font-size: 8px;
   padding: 2px 6px;
   border-radius: 4px;
   font-weight: 700;
-}
-
-.chip:nth-child(4) .badge {
-  background: #3b82f6; /* Blue for maximum */
 }

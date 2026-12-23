@@ -61,10 +61,8 @@ export default async function DynamicServicePage({
   const ComponentModule = ServiceModuleFactory(slug);
 
   return (
-    <div className="flex flex-col">
-      <main className="flex flex-col h-[100dvh] overflow-hidden">
-        <ComponentModule service={null} />
-      </main>
-    </div>
+    <main className="flex flex-col h-full overflow-y-auto">
+      <ComponentModule service={null} />
+    </main>
   );
 }

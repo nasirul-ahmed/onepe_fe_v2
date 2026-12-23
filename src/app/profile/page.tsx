@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { getQueryClient } from "@/lib/getQueryClient";
+import { getQueryClient } from "@/lib/clients/getQueryClient";
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
 import ProfileContent from "./ProfileContent";
 import { redirect } from "next/navigation";

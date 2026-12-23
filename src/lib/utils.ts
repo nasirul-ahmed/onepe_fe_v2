@@ -68,6 +68,15 @@ export function capitalize(str: string) {
   return words;
 }
 
+/** "MADHYA_PRADESH" → "Madhya Pradesh" */
+export function formatCircle(circle: string): string {
+  return circle
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export function groupByCategory(services: AppService[]) {
   const groupedByCategory = services.reduce(
     (acc, service) => {

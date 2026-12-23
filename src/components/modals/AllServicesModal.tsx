@@ -68,7 +68,7 @@ const AllServicesModal = (props: AllServicesModalProps) => {
       <div className="divider w-full"></div>
       <button
         onClick={goToAllServicesPage}
-        className="p-2 flex ml-auto mr-auto text-center"
+        className="min-h-11 px-4 flex items-center mx-auto text-primary font-medium"
       >
         Go to all services page
       </button>

@@ -51,14 +51,9 @@
 
 .chipGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
   margin: .4rem 0;
-}
-
-.addBtn {
-  background-color: #004696 !important; /* Paytm Blue */
-  border-radius: 24px !important;
 }
 
 .errorState {

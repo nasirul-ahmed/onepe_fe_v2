@@ -24,7 +24,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
   title,
   level: Tag = "h6",
   hideLeadingBar = false,
-  barColor = "bg-sky-600 dark:bg-sky-500",
+  barColor = "bg-primary",
   classes = "",
   leadingIcon: Icon,
   iconSize = 24,
@@ -47,7 +47,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
         )}
       >
         {Icon ? (
-          <span className="flex items-center justify-center text-sky-600 dark:text-sky-400">
+          <span className="flex items-center justify-center text-primary">
             <Icon size={iconSize} className={cn(iconClasses)} />
           </span>
         ) : (

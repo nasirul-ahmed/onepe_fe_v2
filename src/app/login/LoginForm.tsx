@@ -33,7 +33,7 @@ export function LoginForm() {
 
   const onSelectLanguage = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    navigate("/select-language");
+    navigate(ROUTE_PATHS.SELECT_LANGUAGE);
   };
 
   return (
@@ -48,7 +48,13 @@ export function LoginForm() {
             <span>Eng</span>
             <ChevronDown size={20} />
           </button>
-          <button onClick={() => navigate(ROUTE_PATHS.HOME)}>skip</button>
+          <button
+            type="button"
+            className={styles.skipButton}
+            onClick={() => navigate(ROUTE_PATHS.HOME)}
+          >
+            Skip
+          </button>
         </div>
       </div>
 
@@ -71,9 +77,12 @@ export function LoginForm() {
           {step === "phone" ? (
             <TextField
               name="phone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
               label="Phone number"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
               placeholder="00000 00000"
               maxLength={10}
               startAdornment={
@@ -88,6 +97,8 @@ export function LoginForm() {
             <TextField
               label="Enter OTP"
               name="otp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
               className="text-center tracking-[0.5em] text-xl"
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
@@ -125,9 +136,8 @@ export function LoginForm() {
         </Button>
 
         <p className={styles.policyText}>
-          By proceeding, you agree to our{" "}
-          <span className={styles.link}>Terms & Conditions</span> and{" "}
-          <span className={styles.link}>Privacy Policy</span>
+          {/* TODO: link these once the documents are published */}
+          By proceeding, you agree to our Terms & Conditions and Privacy Policy
         </p>
       </div>
     </div>

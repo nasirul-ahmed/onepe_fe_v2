@@ -1,127 +1,78 @@
-# OnePe - Digital Payment App
+# OnePe frontend
 
-OnePe is a modern, responsive bill payment application built with Next.js, similar to Paytm but focused on bill payments and wallet management (without peer-to-peer transfers or QR scanning).
+The OnePe wallet, payments and mobile-recharge app. Next.js 15 (App Router, static export) wrapped by Capacitor 8 for Android and iOS. The backend is in `../onepe_be`.
 
-## ✨ Features
+## Run it
 
-### 🏠 **Home Page**
-- **Animated Splash Screen**: Beautiful OnePe branding with smooth transitions
-- **Digital Wallet**: Balance display with quick add money options and transaction insights
-- **Promotional Banners**: Auto-rotating carousel showcasing offers and promotions  
-- **Service Categories**: Quick access to all bill payment services with visual indicators for popular services and discounts
-- **Quick Actions**: Fast access to frequently used features
-- **Recent Transactions**: Preview of latest payment activities
+Needs Node.js 22 or later (required by the Capacitor CLI), npm, and the backend running (see `../onepe_be/README.md`).
 
-### 👤 **Profile Page**
-- **User Information**: Complete profile with KYC status and membership tier
-- **Account Settings**: Comprehensive settings management
-- **Theme Toggle**: Smooth dark/light mode switching
-- **Usage Statistics**: Monthly spending and cashback earned
-- **Security Settings**: Payment methods and privacy controls
-
-### 📊 **Transactions**
-- **Complete History**: All bill payments and wallet transactions
-- **Advanced Filters**: Filter by status, date, amount, and category
-- **Search Functionality**: Find specific transactions quickly
-- **Transaction Details**: Comprehensive information for each payment
-
-### ⚙️ **Services**
-- **Bill Payment Categories**: Mobile, DTH, Electricity, Water, Gas, Insurance, etc.
-- **Service Discovery**: Visual grid with popular services highlighted
-- **Category Organization**: Utilities, Telecom, and other service groups
-
-## 🛠 **Tech Stack**
-
-- **Framework**: Next.js 15.5.3 with App Router and Turbopack
-- **Language**: TypeScript for type safety
-- **Styling**: TailwindCSS 4.x for utility-first CSS
-- **Animations**: Framer Motion for smooth interactions
-- **Icons**: Lucide React for consistent iconography  
-- **State Management**: Zustand for lightweight state management
-- **Theme System**: Next-themes for dark/light mode
-- **HTTP Client**: Axios for API requests
-
-## 🚀 **Getting Started**
-
-### Prerequisites
-
-- Node.js 18+ installed
-- npm or yarn package manager
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd onepe_fe_v2
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-
-3. **Set up environment variables**
-   ```bash
-   cp .env.example .env.local
-   ```
-   Configure your environment variables in `.env.local`
-
-4. **Run the development server**
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
-
-5. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000)
-
-## 📱 **Build Commands**
-
-### Development
 ```bash
-npm run dev          # Start development server with hot reload
+npm install
+cp example.env .env.local   # then adjust; every variable is explained in the file
+npm run dev                 # http://localhost:3000
 ```
 
-### Production Build
-```bash
-npm run build        # Create optimized production build
-npm run start        # Start production server
-```
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Static export into `out/`. Stop the dev server first: both use `.next` |
+| `npx tsc --noEmit` | Typecheck |
+| `npx eslint src` | Lint |
+| `npx cap sync` | Copy `out/` into the `android/` and `ios/` projects (run after a build) |
 
-### Code Quality
-```bash
-npm run lint         # Run ESLint for code quality checks
-```
+`NEXT_PUBLIC_*` values are fixed at build time, so rebuild after changing them. `npm run start` doesn't work with a static export. There is no automated frontend test suite yet.
 
-## 📱 **Mobile-First Design**
+## Screens
 
-OnePe is designed with a mobile-first approach:
+| Route | What it does |
+|---|---|
+| `/login`, `/select-language` | Phone and OTP sign-in. Languages: "coming soon" page |
+| `/home` | Banners, wallet balance, services, recent transactions |
+| `/home/wallet-topup` | Add money (₹1–₹50,000) and top-up history |
+| `/transactions` | Wallet history with search and status filters. Both apply to the transactions loaded so far |
+| `/services`, `/services/[slug]` | Service list. Only mobile recharge is built; the others show "coming soon" |
+| `/services/recharge?step=…` | `details` → `plans` → `confirm` → `recharge-status` |
+| `/search` | Finds services by name or keyword, using the search API and `config/config.json` |
+| `/notifications` | Empty until the backend has a notifications endpoint (M11.3) |
+| `/profile`, `/profile/manage-notifications` | Account details, theme, and notification preferences saved to the server |
 
-- **Responsive Layout**: Optimized for mobile screens (320px-480px)
-- **Touch-Friendly**: 44px minimum touch targets for accessibility
-- **Safe Areas**: Full iOS safe area support for notched devices
-- **Smooth Scrolling**: Optimized scroll behavior for mobile browsers
-- **PWA Ready**: Can be installed as a Progressive Web App
+## Where things are
 
-## 🎨 **Design System**
+| Path in `src/` | Contents |
+|---|---|
+| `app/` | Routes. Pages stay thin and render a view |
+| `modules/recharge/` | Recharge flow: views, components, plan filtering |
+| `components/` | Shared UI |
+| `hooks/` | React Query hooks, navigation, device hooks |
+| `services/` | API calls, one file per backend area |
+| `store/` | Zustand stores for UI and session state |
+| `lib/` | Helpers: money, API errors, receipts, service search |
+| `config/routes.ts` | Every navigable route |
+| `styles/` | Theme tokens (`globals.css`) and CSS modules |
 
-### Color Scheme
-- **Light Theme**: Clean whites and subtle grays
-- **Dark Theme**: Deep blues and modern dark surfaces
-- **Brand Colors**: Primary blue (#3b82f6) with purple accents
-- **Status Colors**: Green (success), Orange (warning), Red (error)
+## Rules to know before changing code
 
-### Typography
-- **Primary Font**: System fonts for optimal performance
-- **Font Sizes**: Responsive scaling with clamp() functions
-- **Line Heights**: Optimized for readability on mobile
+**Money**
+- Wallet, transaction and top-up amounts are **paise**: format them with `formatPaise` from `lib/money.ts`. Plan and service-order amounts are **rupees**.
+- A transaction's `amount` is always positive. Its `type` (`credit` or `debit`) gives the direction.
+- Show only what the server confirms. A balance that failed to load is an error, never ₹0.00.
+- If a recharge request ends without a clear answer (timeout, 5xx), don't offer a retry: the first one may have gone through. `store/recharge-attempt-store.ts` blocks a new recharge until the user says they've checked. The backend doesn't yet have an idempotency key for this (M11.2).
 
-### Components
-- **Consistent Spacing**: 4px base unit system
-- **Border Radius**: Consistent rounded corners (8px-16px)
-- **Shadows**: Subtle elevation system
-- **Animations**: 200-300ms duration for interactions
+**Navigation**
+- Use `useNavigation()`. It ignores paths that aren't in `config/routes.ts`, so add new routes there first.
+- Bottom tabs need `isBottomTabRoute: true` and an entry in `components/Footer.tsx`.
+
+**UI**
+- Every request needs loading, empty and error states. `SkeletonList` and `ErrorState` are ready to use.
+- No placeholder data and no buttons without an action.
+- Colours come from the tokens in `globals.css`. They are hex values, so use `color-mix()` for transparency; `rgb(var(--color-x))` is invalid CSS.
+- Touch targets are at least 44 px. Icon-only buttons need an `aria-label`.
+- The header and bottom bar take their own space. A page fills the area between them (`h-full overflow-y-auto`) and needs no padding to clear them.
+
+## Devices
+
+The app supports phones and tablets in portrait and landscape. On screens wider than 800 px it is a centred column (`--app-max-width`).
+
+Check UI changes in light and dark at 320×568, 360×800, 390×844, 430×932, 768×1024, 820×1180, 1024×1366, 844×390 and 1180×820. Nothing may be clipped or scroll sideways.
+
+Planned work: [`../docs/frontend-todos.md`](../docs/frontend-todos.md).

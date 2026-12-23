@@ -1,4 +1,4 @@
-import httpClient from "@/lib/httpClient";
+import httpClient from "@/lib/clients/httpClient";
 import { User } from "@/types/user";
 
 export const requestOtp = (phone: string) =>

@@ -1,19 +1,31 @@
-import httpClient from "@/lib/httpClient";
+import httpClient from "@/lib/clients/httpClient";
 import { Contact } from "@/store/recharge-store";
 
-interface UserPreference {
+export interface NotificationPreferences {
+  channels: Record<string, boolean>;
+  categories: Record<string, boolean>;
+}
+
+export interface UserPreference {
   preferredLanguage: string;
   preferredCurrency: string;
   theme: string;
-  notificationPreferences: {
-    channels: Record<string, boolean>;
-    categories: Record<string, boolean>;
-  };
+  notificationPreferences: NotificationPreferences;
   savedContacts: Contact[];
 }
 
 export async function getUserPreference(): Promise<UserPreference> {
   const { data } = await httpClient.get<UserPreference>("/user/preference");
+  return data;
+}
+
+/** The backend merges these into the saved preferences, but requires both groups to be present. */
+export async function updateNotificationPreferences(
+  changes: Partial<NotificationPreferences>,
+): Promise<UserPreference> {
+  const { data } = await httpClient.patch<UserPreference>("/user/preference", {
+    notificationPreferences: { channels: {}, categories: {}, ...changes },
+  });
   return data;
 }
 

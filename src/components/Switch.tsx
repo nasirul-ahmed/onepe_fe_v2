@@ -11,11 +11,13 @@ interface SwitchProps {
   size?: "sm" | "md" | "lg";
   label?: string;
   className?: string;
+  /** Names the switch when the visible text sits outside it. */
+  "aria-label"?: string;
 }
 
 const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
   (
-    { checked, onChange, disabled = false, size = "md", label, className = "", ...props },
+    { checked, onChange, disabled = false, size = "md", label, className = "", "aria-label": ariaLabel },
     ref
   ) => {
     const getSizeClass = () => {
@@ -77,7 +79,7 @@ const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
           disabled={disabled}
           role="switch"
           aria-checked={checked}
-          aria-label={label || "Toggle switch"}
+          aria-label={ariaLabel || label || "Toggle switch"}
         >
           <span
             className={cn(

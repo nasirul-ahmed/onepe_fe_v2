@@ -1,27 +1,30 @@
+/* Header, scrollable page and bottom navigation, stacked in one column on every device. */
 .appLayout {
   display: flex;
   flex-direction: column;
-  /* 5rem for header, 1fr for remaining space, 5rem for footer */
-  /* grid-template-rows: 4rem 1fr 4rem; */
+  width: 100%;
+  max-width: var(--app-max-width);
   height: 100dvh;
+  margin: 0 auto;
   overflow: hidden;
 }
 
 .scrollableContent {
   position: relative;
-  overflow-y: hidden;
-  /* height: 100%;
-  width: 100%; */
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;
 }
 
 .appLayout[data-auth-page="true"] nav {
   display: none !important;
 }
 
-.appLayout[data-auth-page="true"] .scrollableContent {
-  height: 100vh;
+/* Wide screens (large tablets, landscape, desktop): keep readable line lengths, mark the column edges. */
+@media (min-width: 800px) {
+  .appLayout {
+    border-inline: 1px solid var(--color-outline-variant);
+  }
 }

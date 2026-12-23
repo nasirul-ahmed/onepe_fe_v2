@@ -2,15 +2,20 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, LucideIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { capitalize, cn } from "@/lib/utils";
+import { formatPaise } from "@/lib/money";
+import type { TransactionType } from "@/types/transaction";
 
 export interface HistoryItemData {
   id: string;
   title?: string | null;
   description?: string | null;
   status: string;
+  /** PAISE, always positive as the API sends it. Direction comes from `type`, never from the sign. */
   amount: number;
+  /** credit = money into the wallet, debit = money out of it. */
+  type: TransactionType;
   currency?: string;
   createdAt: Date | string;
   icon?: React.ReactElement<{ size?: number }>;
@@ -29,10 +34,33 @@ const getSemanticStatus = (
   const s = status.toLowerCase();
 
   if (s === "success" || s === "completed") return "success";
-  if (s === "failed" || s === "cancelled" || s === "refunded") return "failed";
+  if (s === "failed" || s === "cancelled" || s === "expired") return "failed";
   if (s === "pending" || s === "processing") return "pending";
   return "unknown";
 };
+
+/** Failed items moved no money, and a refunded top-up never reached the wallet. */
+const hasMovedMoney = (status: string) =>
+  getSemanticStatus(status) !== "failed" && status.toLowerCase() !== "refunded";
+
+const STATUS_STYLES = {
+  success: {
+    badge: "bg-success-container text-on-success-container",
+    icon: "bg-surface-4 text-on-surface",
+  },
+  failed: {
+    badge: "bg-error-container text-on-error-container",
+    icon: "bg-error-container text-on-error-container",
+  },
+  pending: {
+    badge: "bg-warning-container text-on-warning-container",
+    icon: "bg-warning-container text-on-warning-container",
+  },
+  unknown: {
+    badge: "bg-surface-variant text-on-surface-variant",
+    icon: "bg-surface-variant text-on-surface",
+  },
+} as const;
 
 export default function HistoryListItem({
   item,
@@ -41,71 +69,53 @@ export default function HistoryListItem({
   onClick,
 }: TransactionListItemProps) {
   const semanticStatus = getSemanticStatus(item.status);
-
-  const statusConfig = {
-    success: {
-      bg: "bg-success-container text-on-success-container",
-      text: "text-success",
-      iconBg: "bg-surface-4 text-success",
-    },
-    failed: {
-      bg: "bg-error-container text-on-error-container",
-      text: "text-error",
-      iconBg: "bg-error-container text-error",
-    },
-    pending: {
-      bg: "bg-warning-container text-on-warning-container",
-      text: "text-warning",
-      iconBg: "bg-warning-container text-warning",
-    },
-    unknown: {
-      bg: "bg-surface-variant text-on-surface-variant",
-      text: "text-on-surface-variant",
-      iconBg: "bg-surface-variant text-on-surface",
-    },
-  }[semanticStatus];
-
-  const isFailed = item.status === "failed";
+  const statusStyle = STATUS_STYLES[semanticStatus];
+  const showDirection = hasMovedMoney(item.status);
+  const isCredit = item.type === "credit";
   const displayTitle = item.title || item.description || "Wallet Transaction";
+  const DirectionIcon = isCredit ? ArrowDownLeft : ArrowUpRight;
+  const Row = onClick ? motion.button : motion.div;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 0 }}
-      animate={{ opacity: 1, y: 0 }}
+    <Row
+      {...(onClick ? { type: "button" as const, onClick: () => onClick(item) } : {})}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{
         delay: Math.min(index * 0.05, 0.24),
         ease: "easeOut",
       }}
-      onClick={() => onClick?.(item)}
-      className="flex items-center justify-between p-4 bg-surface border border-outline-variant rounded-2xl shadow-[var(--shadow-elevation-1)] hover:shadow-[var(--shadow-elevation-2)] active:scale-[0.99] transition-all duration-200 cursor-pointer group"
+      className={cn(
+        "flex w-full items-center justify-between p-4 text-left bg-surface border border-outline-variant rounded-2xl shadow-[var(--shadow-elevation-1)] transition-all duration-200 group",
+        onClick && "cursor-pointer hover:shadow-[var(--shadow-elevation-2)] active:scale-[0.99]",
+      )}
     >
       {/* Left Column: Icon and Core Text */}
       <div className="flex items-center gap-3 min-w-0">
         <div
           className={cn(
             "flex items-center justify-center w-11 h-11 rounded-full transition-colors shrink-0",
-            statusConfig.iconBg,
+            statusStyle.icon,
           )}
+          aria-hidden="true"
         >
-          {item.icon
-            ? React.cloneElement(item.icon, { size: 20 })
-            : React.cloneElement(fallbackIcon, { size: 20 })}
+          {React.cloneElement(item.icon ?? fallbackIcon, { size: 20 })}
         </div>
 
         <div className="flex flex-col min-w-0 gap-1">
-          <h3 className="text-sm font-semibold tracking-wide truncate text-on-surface group-hover:text-primary transition-colors">
+          <h3 className="text-sm font-semibold tracking-wide truncate text-on-surface">
             {displayTitle}
           </h3>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span
               className={cn(
-                "px-2 py-0.5 text-[10px] font-bold tracking-wider rounded-md uppercase",
-                statusConfig.bg,
+                "px-2 py-0.5 text-[11px] font-bold tracking-wider rounded-md uppercase",
+                statusStyle.badge,
               )}
             >
               {capitalize(item.status)}
             </span>
-            <span className="text-[11px] font-medium text-on-surface-variant/70">
+            <span className="text-xs font-medium text-on-surface-variant whitespace-nowrap">
               {new Date(item.createdAt).toLocaleDateString("en-IN", {
                 day: "2-digit",
                 month: "short",
@@ -116,28 +126,28 @@ export default function HistoryListItem({
         </div>
       </div>
 
-      {/* Right Column: Direction Arrow + Financial Figure */}
+      {/* Right Column: amount, with a direction only when it changes the wallet. */}
       <div className="flex flex-col items-end shrink-0 pl-2">
         <div
           className={cn(
-            "flex items-center gap-0.5 text-base font-bold font-mono tracking-tight",
-            isFailed
-              ? "text-on-surface-variant line-through opacity-60"
-              : statusConfig.text,
+            "flex items-center gap-0.5 text-base font-bold tabular-nums tracking-tight",
+            !showDirection && "text-on-surface-variant line-through",
+            showDirection && (isCredit ? "text-success" : "text-on-surface"),
           )}
         >
-          {!isFailed &&
-            (item.amount > 0 ? (
-              <ArrowDownRight size={16} className="text-success" />
-            ) : (
-              <ArrowUpRight size={16} className="text-error" />
-            ))}
-          ₹{Math.abs(item.amount).toLocaleString("en-IN")}
+          {showDirection && (
+            <>
+              <DirectionIcon size={16} aria-hidden="true" />
+              <span className="sr-only">{isCredit ? "Money in" : "Money out"}</span>
+              <span aria-hidden="true">{isCredit ? "+" : "−"}</span>
+            </>
+          )}
+          {formatPaise(Math.abs(item.amount))}
         </div>
-        <span className="text-[10px] font-medium text-on-surface-variant/50 tracking-wider">
+        <span className="text-[11px] font-medium text-on-surface-variant tracking-wider">
           {item.currency || "INR"}
         </span>
       </div>
-    </motion.div>
+    </Row>
   );
 }

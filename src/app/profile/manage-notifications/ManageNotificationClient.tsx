@@ -1,82 +1,81 @@
 "use client";
 
+import ErrorState from "@/components/ErrorState";
+import SkeletonList from "@/components/SkeletonList";
 import Switch from "@/components/Switch";
-import React from "react";
+import { useUpdateNotificationPreferences, useUserPrefs } from "@/hooks/useUserPrefs";
 
-interface ManageNotificationClientProps {
-  payments: {
-    push: boolean;
-    email: boolean;
-  };
-  offers: boolean;
+type PreferenceGroup = "channels" | "categories";
+
+interface PreferenceOption {
+  group: PreferenceGroup;
+  /** Matches NotificationChannel / NotificationCategory in the backend. */
+  key: string;
+  label: string;
 }
 
-export default function ManageNotificationClient({
-  settings: initialSettings,
-}: {
-  settings: ManageNotificationClientProps;
-}) {
-  const [settings, setSettings] = React.useState(initialSettings);
+const SECTIONS: { title: string; options: PreferenceOption[] }[] = [
+  {
+    title: "What you hear about",
+    options: [{ group: "categories", key: "promotional", label: "Offers & cashback updates" }],
+  },
+  {
+    title: "How we reach you",
+    options: [
+      { group: "channels", key: "push", label: "Push notifications" },
+      { group: "channels", key: "email", label: "Email" },
+    ],
+  },
+];
 
-  const handlePaymentToggle = (key: "push" | "email") => {
-    const updated = {
-      ...settings,
-      payments: {
-        ...settings.payments,
-        [key]: !settings.payments[key],
-      },
-    };
+export default function ManageNotificationClient() {
+  const { data: prefs, isLoading, isFetching, refetch } = useUserPrefs();
+  const { mutate: updatePreferences, isPending, isError } = useUpdateNotificationPreferences();
 
-    setSettings(updated);
-  };
+  if (isLoading) return <SkeletonList count={3} />;
 
-  const handleOffersToggle = () => {
-    const updated = {
-      ...settings,
-      offers: !settings.offers,
-    };
+  if (!prefs) {
+    return (
+      <ErrorState
+        message="Couldn't load your notification settings."
+        onRetry={() => refetch()}
+        isRetrying={isFetching}
+      />
+    );
+  }
 
-    setSettings(updated);
-  };
+  const { notificationPreferences } = prefs;
 
   return (
-    <div className="h-full max-w-xl mx-auto p-6 flex flex-col gap-4">
-      {/* Offers Section */}
-      <div className="bg-surface-1 border rounded-xl p-4 classicShadow">
-        <h2 className="text-lg font-medium mb-4">🎁 Offers & Rewards</h2>
+    <div className="h-full overflow-y-auto p-4 flex flex-col gap-4">
+      {isError && (
+        <p role="alert" className="rounded-xl bg-error-container p-3 text-sm text-on-error-container">
+          {"Couldn't save that change. Please try again."}
+        </p>
+      )}
 
-        <div className="flex items-center justify-between py-2">
-          <span>Receive offers & cashback updates</span>
-          <div className="h-full">
-            <Switch checked={settings.offers} onChange={handleOffersToggle} />
-          </div>
-        </div>
-      </div>
-
-      {/* Payments Section */}
-      <div className="bg-surface-1 border rounded-xl p-4 classicShadow">
-        <h2 className="text-lg font-medium mb-4">💰 Payment Notifications</h2>
-
-        <div className="flex items-center justify-between py-2">
-          <span>Push Notifications</span>
-          <div className="h-full">
-            <Switch
-              checked={settings.payments.push}
-              onChange={() => handlePaymentToggle("push")}
-            />
-          </div>
-        </div>
-        <div className="divider" />
-        <div className="flex items-center justify-between py-2">
-          <span>Email Notifications</span>
-          <div className="h-full">
-            <Switch
-              checked={settings.payments.email}
-              onChange={() => handlePaymentToggle("email")}
-            />
-          </div>
-        </div>
-      </div>
+      {SECTIONS.map(({ title, options }) => (
+        <section key={title} className="bg-surface border border-outline-variant rounded-2xl px-4 py-3">
+          <h2 className="py-1 font-semibold text-on-surface">{title}</h2>
+          <ul className="divide-y divide-outline-variant">
+            {options.map(({ group, key, label }) => {
+              // The backend sends unless a preference is explicitly false.
+              const isOn = notificationPreferences[group][key] !== false;
+              return (
+                <li key={key} className="flex min-h-14 items-center justify-between gap-4">
+                  <span className="text-sm text-on-surface">{label}</span>
+                  <Switch
+                    aria-label={label}
+                    checked={isOn}
+                    disabled={isPending}
+                    onChange={(next) => updatePreferences({ [group]: { [key]: next } })}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

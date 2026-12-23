@@ -2,268 +2,269 @@
 
 import React from "react";
 import {
-  CheckCircle2,
-  XCircle,
   AlertCircle,
   Calendar,
-  Phone,
-  ArrowRight,
-  Share2,
+  CheckCircle2,
   Download,
-  IndianRupee,
+  Hash,
   Loader2,
+  type LucideIcon,
+  Phone,
+  Share2,
+  XCircle,
 } from "lucide-react";
-import { Typography } from "@/components/Typography";
-import Button from "@/components/Button";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
+import Button from "@/components/Button";
+import ErrorState from "@/components/ErrorState";
+import { Typography } from "@/components/Typography";
+import { canShareReceipt, RECEIPT_EXCLUDE, renderReceipt, shareReceipt } from "@/lib/receipt";
+import { cn } from "@/lib/utils";
 import { getServiceOrderStatus } from "@/services/serviceOrder.service";
-import { useQuery } from "@tanstack/react-query";
 import { useRechargeStore } from "@/store/recharge-store";
-import * as htmlToImage from "html-to-image";
 
 interface RechargeStatusViewProps {
   onDone: () => void;
   onRetry?: () => void;
 }
 
-const POLLING_TIMEOUT = 5 * 60 * 1000; // 5 mins
+const POLL_INTERVAL_MS = 3000;
+const POLLING_TIMEOUT_MS = 5 * 60 * 1000;
 
-export function RechargeStatusView({
-  onDone,
-  onRetry,
-}: RechargeStatusViewProps) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const searchParams = useSearchParams();
-  const orderId = searchParams.get("orderId") || null;
-  const reset = useRechargeStore().reset;
+interface StatusDisplay {
+  icon: LucideIcon;
+  iconClass: string;
+  title: string;
+  subtitle: string;
+}
 
-  const {
-    data: order,
-    isFetching,
-    isLoading,
-    error,
-  } = useQuery({
+const IN_PROGRESS: StatusDisplay = {
+  icon: Loader2,
+  iconClass: "text-primary animate-spin",
+  title: "Recharge in Progress",
+  subtitle: "Please wait while we process your recharge.",
+};
+
+/** Keyed by the backend's ServiceOrderStatus, lower-cased. */
+const STATUS_DISPLAY: Record<string, StatusDisplay> = {
+  initiated: IN_PROGRESS,
+  processing: IN_PROGRESS,
+  pending: {
+    icon: AlertCircle,
+    iconClass: "text-warning",
+    title: "Recharge Pending",
+    subtitle: "We are waiting for operator confirmation.",
+  },
+  success: {
+    icon: CheckCircle2,
+    iconClass: "text-success",
+    title: "Recharge Successful",
+    subtitle: "Your recharge has been processed successfully.",
+  },
+  failed: {
+    icon: XCircle,
+    iconClass: "text-error",
+    title: "Recharge Failed",
+    subtitle: "No money was taken. The held amount is back in your wallet.",
+  },
+};
+
+interface DetailRowProps {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+}
+
+function DetailRow({ icon: Icon, label, value }: DetailRowProps) {
+  return (
+    <div className="flex justify-between items-start gap-4 text-sm">
+      <dt className="flex items-center gap-2 text-on-surface-variant shrink-0">
+        <Icon size={16} aria-hidden="true" />
+        {label}
+      </dt>
+      <dd className="font-semibold text-on-surface text-right break-all select-text">{value}</dd>
+    </div>
+  );
+}
+
+/** Polls the order until it is final, for at most POLLING_TIMEOUT_MS from when polling (re)started. */
+function useOrderStatus(orderId: string | null) {
+  const queryClient = useQueryClient();
+  const [pollingRound, setPollingRound] = React.useState(0);
+  const [hasTimedOut, setHasTimedOut] = React.useState(false);
+
+  React.useEffect(() => {
+    setHasTimedOut(false);
+    const timer = setTimeout(() => setHasTimedOut(true), POLLING_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [orderId, pollingRound]);
+
+  const query = useQuery({
     queryKey: ["orderStatus", orderId],
-    queryFn: () => getServiceOrderStatus(orderId || ""),
-
-    refetchInterval: (query) => {
-      const currentData = query.state.data;
-      const firstSuccessTime = query.state.dataUpdatedAt;
-
-      // If no data has arrived yet, don't schedule a poll cycle
-      if (!currentData) return false;
-
-      // Stop polling if the server reports a terminal state
-      if (currentData.isTerminal) return false;
-
-      // Stop polling if the total elapsed time exceeds the limit
-      const elapsedTime = Date.now() - firstSuccessTime;
-      if (elapsedTime > POLLING_TIMEOUT) {
-        console.warn(
-          `Polling stopped: Order ${orderId} timed out after 5 minutes.`,
-        );
-        return false;
-      }
-
-      // Continue polling every 3 seconds if all conditions pass
-      return 3000;
-    },
-    // Optional: Keep polling even if the user switches browser tabs
+    queryFn: () => getServiceOrderStatus(orderId!),
+    enabled: !!orderId,
+    refetchInterval: ({ state }) =>
+      !state.data || state.data.isTerminal || hasTimedOut ? false : POLL_INTERVAL_MS,
     refetchIntervalInBackground: true,
   });
 
-  const orderStatus = order?.status?.toLowerCase();
-  const statusConfig =
-    {
-      success: {
-        icon: (
-          <CheckCircle2 className="w-16 h-16 text-emerald-500 animate-scale-up" />
-        ),
-        title: "Recharge Successful",
-        subtitle: "Your recharge has been processed successfully.",
-      },
-      failed: {
-        icon: <XCircle className="w-16 h-16 text-rose-500" />,
-        title: "Recharge Failed",
-        subtitle: "Your money will be refunded if debited.",
-      },
-      pending: {
-        icon: (
-          <AlertCircle className="w-16 h-16 text-amber-500 animate-pulse" />
-        ),
-        title: "Recharge Pending",
-        subtitle: "We are waiting for operator confirmation.",
-      },
-    }[orderStatus as "success" | "failed" | "pending"] || null;
+  const isTerminal = query.data?.isTerminal ?? false;
+
+  // A final status settles or releases the held money, so the wallet views must refetch.
+  React.useEffect(() => {
+    if (!isTerminal) return;
+    queryClient.invalidateQueries({ queryKey: ["wallet", "balance"] });
+    queryClient.invalidateQueries({ queryKey: ["transaction-history"] });
+  }, [isTerminal, queryClient]);
+
+  const checkAgain = () => {
+    setPollingRound((round) => round + 1);
+    query.refetch();
+  };
+
+  return { ...query, hasTimedOut: hasTimedOut && !isTerminal, checkAgain };
+}
+
+export function RechargeStatusView({ onDone, onRetry }: RechargeStatusViewProps) {
+  const receiptRef = React.useRef<HTMLDivElement>(null);
+  const orderId = useSearchParams().get("orderId");
+  const resetRecharge = useRechargeStore((s) => s.reset);
+  const [receiptError, setReceiptError] = React.useState<string | null>(null);
+
+  const { data: order, isLoading, isFetching, hasTimedOut, checkAgain } = useOrderStatus(orderId);
+
+  React.useEffect(() => {
+    resetRecharge();
+  }, [resetRecharge]);
+
+  if (!orderId) {
+    return <ErrorState message="This recharge link is not valid." />;
+  }
+
+  if (isLoading) {
+    return (
+      <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3">
+        <Loader2 className="animate-spin text-primary" size={30} aria-hidden="true" />
+        <p className="text-sm text-on-surface-variant">Checking your recharge...</p>
+      </div>
+    );
+  }
+
+  if (!order) {
+    return (
+      <ErrorState
+        message="Couldn't load this recharge. This doesn't mean it failed."
+        onRetry={checkAgain}
+        isRetrying={isFetching}
+      />
+    );
+  }
+
+  const status = order.status.toLowerCase();
+  const { icon: StatusIcon, iconClass, title, subtitle } = STATUS_DISPLAY[status] ?? IN_PROGRESS;
+  const fileName = `receipt-${orderId}.png`;
 
   const handleDownload = async () => {
-    if (!ref.current) return;
-
+    if (!receiptRef.current) return;
+    setReceiptError(null);
     try {
-      await document.fonts.ready;
-
-      const dataUrl = await htmlToImage.toPng(ref.current, {
-        cacheBust: true,
-        pixelRatio: 2,
-        backgroundColor: "#1a1a1a",
-      });
-
       const link = document.createElement("a");
-      link.download = `receipt-${orderId}.png`;
-      link.href = dataUrl;
+      link.download = fileName;
+      link.href = await renderReceipt(receiptRef.current);
       link.click();
     } catch (error) {
-      console.error("Download failed", error);
+      console.error("Receipt download failed", error);
+      setReceiptError("Couldn't create the receipt. Please try again.");
     }
   };
 
-  React.useEffect(() => {
-    reset();
-  }, []);
-
-  if (!orderId) return <div>Inalid orderID</div>;
+  const handleShare = async () => {
+    if (!receiptRef.current) return;
+    setReceiptError(null);
+    try {
+      await shareReceipt(receiptRef.current, fileName);
+    } catch (error) {
+      console.error("Receipt share failed", error);
+      setReceiptError("Couldn't share the receipt. Try downloading it instead.");
+    }
+  };
 
   return (
-    <div ref={ref} className="flex-1 bg-surface overflow-y-auto pb-60">
-      {/* Top Status Header */}
-      <div
-        className={`flex-none flex flex-col items-center text-center p-4 bg-surface-1 rounded-b-[2.5rem]`}
-      >
-        {(isLoading || isFetching || orderStatus === "processing") && (
-          <div className="flex flex-col items-center">
-            <Loader2 className="animate-spin " size={30} />
-            Please wait, your transaction is in progress!
-          </div>
-        )}
-        <div className="mb-2">{statusConfig?.icon}</div>
-        <Typography variant="h4" weight="bold" className="mb-1 text-center">
-          {statusConfig?.title}
-        </Typography>
-        <Typography
-          variant="p"
-          className="text-on-surface-variant max-w-[280px] text-center"
+    <div className="flex-1 min-h-0 overflow-y-auto">
+      <div ref={receiptRef} className="bg-background">
+        <div
+          role="status"
+          className="flex flex-col items-center text-center p-4 bg-surface-1 rounded-b-[2.5rem]"
         >
-          {statusConfig?.subtitle}
-        </Typography>
+          <StatusIcon className={cn("w-16 h-16 mb-2", iconClass)} aria-hidden="true" />
+          <Typography as="h2" variant="h4" weight="bold" className="mb-1 text-center">
+            {title}
+          </Typography>
+          <Typography variant="p" className="text-on-surface-variant max-w-[280px] text-center">
+            {subtitle}
+          </Typography>
+          <Typography variant="h4" as="p" weight="bold" className="mt-2 tabular-nums">
+            ₹{order.amount}
+          </Typography>
+        </div>
 
-        <Typography variant="h4" weight="bold" className="mt-2">
-          ₹{order?.amount}
-        </Typography>
+        <div className="p-5">
+          <div className="bg-surface rounded-3xl p-5 border border-outline-variant shadow-sm">
+            <h3 className="mb-4 text-xs font-bold tracking-wider uppercase text-on-surface-variant">
+              Transaction Details
+            </h3>
+            <dl className="space-y-4">
+              <DetailRow icon={Phone} label="Mobile Number" value={order.targetIdentifier} />
+              <DetailRow
+                icon={Calendar}
+                label="Date & Time"
+                value={new Date(order.completedAt ?? order.createdAt).toLocaleString("en-IN", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              />
+              <DetailRow icon={Hash} label="Order ID" value={orderId} />
+            </dl>
+          </div>
+        </div>
       </div>
 
-      {/* Transaction Breakdown Card */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-4">
-        <div className="bg-surface rounded-3xl p-5 border border-outline-variant space-y-4 shadow-sm">
-          <Typography
-            variant="medium"
-            weight="bold"
-            className="text-on-surface-variant tracking-wider uppercase text-[11px]"
-          >
-            Transaction Details
-          </Typography>
-
-          {/* Consumer Info */}
-          <div className="flex justify-between items-center py-1">
-            <div className="flex items-center gap-2 text-on-surface-variant">
-              <Phone size={16} />
-              <Typography variant="medium">Mobile Number</Typography>
-            </div>
-            <Typography variant="medium" weight="bold">
-              {order?.targetIdentifier}
-            </Typography>
-          </div>
-
-          {/* Plan Info */}
-          <div className="flex justify-between items-start py-1">
-            <div className="flex items-center gap-2 text-on-surface-variant mt-0.5">
-              <ArrowRight size={16} />
-              <Typography variant="medium">Plan Packed</Typography>
-            </div>
-            <Typography
-              variant="medium"
-              weight="bold"
-              className="text-right max-w-[180px] line-clamp-2"
-            >
-              <div className="flex gap-0 items-center">
-                <IndianRupee size={18} />
-                {order?.amount}
-              </div>
-            </Typography>
-          </div>
-
-          <div className="border-t border-dashed border-outline-variant my-2" />
-
-          {/* Order ID */}
-          <div className="flex justify-between items-center py-1">
-            <Typography variant="medium" className="text-on-surface-variant">
-              OnePe Order ID
-            </Typography>
-            <Typography
-              variant="medium"
-              className="font-mono text-xs font-semibold select-all text-right"
-            >
-              {orderId}
-            </Typography>
-          </div>
-
-          {/* Date & Time */}
-          <div className="flex justify-between items-center py-1">
-            <div className="flex items-center gap-2 text-on-surface-variant">
-              <Calendar size={16} />
-              <Typography variant="medium">Date & Time</Typography>
-            </div>
-            <Typography
-              variant="medium"
-              className="text-on-surface-variant font-medium text-right"
-            >
-              {new Date(order?.completedAt || new Date())?.toLocaleDateString()}
-            </Typography>
-          </div>
-        </div>
-
-        {/* Quick Utilities (Only display on success) */}
-        {orderStatus === "success" && (
-          <div className="flex gap-3">
-            <button className="flex-1 py-3 px-4 rounded-xl border border-outline-variant flex items-center justify-center gap-2 text-sm font-medium active:bg-surface-variant/20 transition-colors">
-              <Share2 size={16} /> Share Receipt
-            </button>
-            <button
-              onClick={handleDownload}
-              className="flex-1 py-3 px-4 rounded-xl border border-outline-variant flex items-center justify-center gap-2 text-sm font-medium active:bg-surface-variant/20 transition-colors"
-            >
-              <Download size={16} /> Download
-            </button>
+      <div className="px-5 pb-6 space-y-4" {...RECEIPT_EXCLUDE}>
+        {hasTimedOut && (
+          <div className="flex flex-col items-center gap-3 text-center text-sm text-on-surface-variant">
+            <p>This is taking longer than usual. Your recharge may still go through.</p>
+            <Button variant="outline" size="lg" onClick={checkAgain} disabled={isFetching}>
+              Check again
+            </Button>
           </div>
         )}
 
-        <div className="bg-surface gap-3">
-          {orderStatus === "failed" && onRetry ? (
-            <>
-              <Button
-                variant="outline"
-                onClick={onDone}
-                className="flex-1 py-4 rounded-full border-outline font-bold"
-              >
-                Go Home
+        {status === "success" && (
+          <div className="flex gap-3">
+            {canShareReceipt() && (
+              <Button variant="outline" size="lg" className="flex-1" icon={Share2} onClick={handleShare}>
+                Share
               </Button>
-              <Button
-                onClick={onRetry}
-                className="flex-1 py-4 rounded-full bg-blue-900 hover:bg-blue-800 text-white font-bold"
-              >
-                Retry Payment
-              </Button>
-            </>
-          ) : (
-            <Button
-              onClick={onDone}
-              className="w-full py-4 rounded-full bg-blue-900 hover:bg-blue-800 text-white font-bold text-lg"
-            >
-              {orderStatus === "pending"
-                ? "Check Status Later"
-                : "Continue using our services"}
+            )}
+            <Button variant="outline" size="lg" className="flex-1" icon={Download} onClick={handleDownload}>
+              Download
             </Button>
-          )}
-        </div>
+          </div>
+        )}
+        {receiptError && (
+          <p role="alert" className="text-center text-sm text-error">
+            {receiptError}
+          </p>
+        )}
+
+        {status === "failed" && onRetry && (
+          <Button variant="outline" size="lg" fullWidth onClick={onRetry}>
+            Start a new recharge
+          </Button>
+        )}
+        <Button variant="primary" size="lg" fullWidth onClick={onDone}>
+          Go to Home
+        </Button>
       </div>
     </div>
   );

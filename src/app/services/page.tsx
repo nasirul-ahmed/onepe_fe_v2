@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import ContentLayout from "@/components/ContentLayout";
 import styles from "@/styles/pages/services.module.css";
 import ServicesGrid, { ServiceTile } from "@/components/ServicesGrid";
-import { getQueryClient } from "@/lib/getQueryClient";
+import { getQueryClient } from "@/lib/clients/getQueryClient";
 // import { cookies } from "next/headers";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { APP_SERVICES_QUERY_KEYS } from "@/hooks/useAppServices";
@@ -65,14 +65,14 @@ export default function ServicesPage() {
   };
 
   return (
-    <div className="h-full px-2 pb-40 overflow-y-auto">
+    <div className="h-full px-2 pb-6 overflow-y-auto">
       {groupedServices.map(({ category, items }) => (
         <div key={category} className="p-2">
           <SectionHeader
             title={capitalize(category) as string}
             classes="mb-2"
           />
-          <div className="grid grid-cols-4 p-4 gap-[0.3rem] rounded-lg bg-surface-2">
+          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 p-4 gap-[0.3rem] rounded-lg bg-surface-2">
             {items.map((service, i) => (
               <motion.div
                 key={i}

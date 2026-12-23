@@ -3,10 +3,11 @@
 import React, { useRef, useCallback } from "react";
 import { Search, Loader2, IndianRupee } from "lucide-react";
 import styles from "@/styles/components/transactionHistory.module.css";
-import { capitalize, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useTransactionHistory } from "@/hooks/useWallet";
 import { TransactionItem } from "@/types/transaction";
 import { usePathname } from "next/navigation";
+import ErrorState from "./ErrorState";
 import SkeletonList from "./SkeletonList";
 import { useNavigation } from "@/hooks/useNavigate";
 import HistoryListItem from "./HistoryListItem";
@@ -16,21 +17,6 @@ interface TransactionHistoryProps {
   pageTitle?: string;
   showSearchBox?: boolean;
   showFilters?: boolean;
-}
-
-// Map ledger data → display shape
-function formatItem(item: TransactionItem) {
-  const isCredit = item.type === "credit";
-
-  return {
-    id: item.id,
-    title: isCredit ? "Money Added to wallet" : item.description,
-    subtitle: item.reference || item.idempotencyKey || item.providerReferenceId,
-    amount: isCredit ? item.amount : -item.amount,
-    status: item.status,
-    date: item.createdAt,
-    icon: isCredit ? "💰" : item.category === "telecom" ? "📱" : "💡",
-  };
 }
 
 const FILTERS = [
@@ -54,12 +40,13 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
   const {
     data: transactions,
     isLoading,
+    isError,
+    isFetching,
+    refetch,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
   } = useTransactionHistory(limit);
-
-  console.log({ pathname, isTransactionPage });
 
   // Flatten all pages into one list
   const allItems = transactions?.pages.flatMap((p) => p.items) ?? [];
@@ -72,7 +59,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
         (item.status === "processing" && selectedFilter === "pending"),
     )
     .filter((item) =>
-      item.description?.toLowerCase().includes(searchTerm.toLowerCase()),
+      // Some entries have no description; they must still be listed when nothing is searched.
+      (item.description ?? "").toLowerCase().includes(searchTerm.toLowerCase()),
     );
 
   // Intersection Observer — fires when sentinel div enters viewport
@@ -94,19 +82,13 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
     [isFetchingNextPage, hasNextPage, fetchNextPage],
   );
 
-  const getStatusClass = (s: string) => styles[`status${capitalize(s)}`] ?? "";
-  const getStatusBgClass = (s: string) =>
-    styles[`statusBg${capitalize(s)}`] ?? "";
+  const hasDetails = (txn: TransactionItem) =>
+    txn.metadata?.serviceType === "MOBILE_RECHARGE";
 
-  const handleTxnItemClick = (txn: TransactionItem) => {
-    // const txn = allItems.find((item) => item.id === id);
-
-    if (txn.metadata?.serviceType === "MOBILE_RECHARGE") {
-      navigate(
-        `/services/recharge?step=recharge-status&orderId=${txn.reference}`,
-      );
-    }
-  };
+  const openDetails = (txn: TransactionItem) =>
+    navigate(
+      `/services/recharge?step=recharge-status&orderId=${txn.reference}`,
+    );
 
   if (isLoading) {
     return (
@@ -116,11 +98,21 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
     );
   }
 
+  if (isError && allItems.length === 0) {
+    return (
+      <ErrorState
+        message="Couldn't load your transactions."
+        onRetry={() => refetch()}
+        isRetrying={isFetching}
+      />
+    );
+  }
+
   return (
     <div
       className={cn(
         "flex flex-col pt-1 h-full max-h-[100%] overflow-hidden",
-        isTransactionPage && "p-4 pt-0",
+        isTransactionPage && "px-4 pt-3",
       )}
     >
       {/* Search + Filter — full view only */}
@@ -128,15 +120,9 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
         (isTransactionPage && (
           <div className={cn(styles.header, "flex flex-col gap-4")}>
             <div className={styles.searchContainer}>
-              {/* <input
-                type="text"
-                placeholder="Search transactions..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className={styles.searchInput}
-              /> */}
               <TextField
-                type="text"
+                type="search"
+                aria-label="Search transactions"
                 placeholder="Search transactions..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -149,6 +135,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
               {FILTERS.map((f) => (
                 <button
                   key={f.key}
+                  aria-pressed={selectedFilter === f.key}
                   onClick={() => setSelectedFilter(f.key)}
                   className={cn(
                     styles.filterButton,
@@ -168,7 +155,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
       <div
         className={cn(
           styles.transactionsList,
-          "flex-1 overflow-y-auto scrollbar-hide bg-surface pb-44",
+          "flex-1 overflow-y-auto scrollbar-hide pb-4",
         )}
       >
         {filtered.length === 0 ? (
@@ -185,7 +172,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
                   index={index}
                   item={item}
                   fallbackIcon={<IndianRupee />}
-                  onClick={() => handleTxnItemClick(item)}
+                  onClick={hasDetails(item) ? () => openDetails(item) : undefined}
                 />
               );
             })}
@@ -198,13 +185,13 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
             {/* Spinner while loading next page */}
             {isTransactionPage && isFetchingNextPage && (
               <div className="flex justify-center py-4">
-                <Loader2 className="animate-spin text-gray-400" size={20} />
+                <Loader2 className="animate-spin text-on-surface-variant" size={20} />
               </div>
             )}
 
             {/* End of list */}
             {isTransactionPage && !hasNextPage && filtered.length > 0 && (
-              <p className="text-center text-xs text-gray-400 py-4">
+              <p className="text-center text-xs text-on-surface-variant py-4">
                 {`You've reached the end`}
               </p>
             )}

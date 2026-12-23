@@ -1,30 +1,16 @@
-/* ContentLayout Component Styles */
-
 .contentLayout {
   height: 100%;
   width: 100%;
-  overflow: auto;
+  overflow-y: auto;
   background: var(--color-background);
 }
 
 .contentContainer {
-  flex: 1;
-  overflow: auto;
-  padding: 1rem 1rem 5rem 1rem;
-  max-width: 28rem;
-  margin: 0 auto;
+  padding: 0.75rem 0.75rem 1.5rem;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
+@media (min-width: 640px) {
   .contentContainer {
-    padding: 0.75rem 0.75rem 4rem 0.75rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .contentContainer {
-    padding: 0.5rem 0.5rem 3.5rem 0.5rem;
-    max-width: 100%;
+    padding: 1rem 1.5rem 2rem;
   }
 }

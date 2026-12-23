@@ -80,6 +80,8 @@
   --spacing-12: 3rem;
   --spacing-16: 4rem;
   --page-spacing: 1rem;
+  /* Widest the app column grows on tablets and desktop */
+  --app-max-width: 50rem;
 
   /* ELEVATION — box-shadow tokens           */
   --shadow-elevation-0: none;

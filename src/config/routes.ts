@@ -34,14 +34,14 @@ export const ROUTES: Record<string, RouteConfig> = {
   SERVICES: {
     path: "/services",
     name: "Services",
-    requiresBackButton: true,
+    isBottomTabRoute: true,
     icon: "⚡",
     category: "service",
   },
   TRANSACTIONS: {
     path: "/transactions",
     name: "Transactions",
-    requiresBackButton: true,
+    isBottomTabRoute: true,
     parentRoute: "/home",
     icon: "💳",
     category: "transaction",
@@ -72,6 +72,12 @@ export const ROUTES: Record<string, RouteConfig> = {
     parentRoute: "/home",
   },
   LOGIN: { path: "/login", name: "Login" },
+  SELECT_LANGUAGE: {
+    path: "/select-language",
+    name: "Language",
+    requiresBackButton: true,
+    parentRoute: "/login",
+  },
   MANAGE_NOTIFICATIONS: {
     path: "/profile/manage-notifications",
     name: "Manage Notifications",

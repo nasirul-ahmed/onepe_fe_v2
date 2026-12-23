@@ -103,7 +103,7 @@ export default function HomeView() {
                     ) as unknown as ServicesCategory[],
                   })
                 }
-                className="text-sm text-sky-600 font-medium hover:underline"
+                className="min-h-11 pl-4 text-sm text-primary font-medium hover:underline"
               >
                 See All
               </button>
@@ -124,7 +124,7 @@ export default function HomeView() {
             trailing={
               <button
                 onClick={() => navigate(ROUTE_PATHS.TRANSACTIONS)}
-                className="text-sm text-sky-600 font-medium hover:underline"
+                className="min-h-11 pl-4 text-sm text-primary font-medium hover:underline"
               >
                 See All
               </button>

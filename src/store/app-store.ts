@@ -14,6 +14,7 @@ export const SHEET_TYPES = {
   CONTACT_OPTIONS: "contact-options",
   RECHARGE_OFFERS: "recharge-offers",
   PLAN_DETAILS: "plan-details",
+  DEMO_CHECKOUT: "demo-checkout",
 } as const;
 
 export const MODAL_TYPES = {

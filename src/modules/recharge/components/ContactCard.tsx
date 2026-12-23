@@ -55,7 +55,8 @@ const ContactCard = ({
         <div className="relative">
           <button
             onClick={(e) => onOptionClick!(e, phone)}
-            className="p-2 hover:bg-muted rounded-full transition-colors"
+            aria-label={`Options for ${name}`}
+            className="flex h-11 w-11 items-center justify-center hover:bg-muted rounded-full transition-colors"
           >
             <EllipsisVertical size={20} className="text-secondary" />
           </button>

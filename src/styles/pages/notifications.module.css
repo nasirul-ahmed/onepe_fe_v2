@@ -7,7 +7,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100%;
+  overflow-y: auto;
 }
 
 /* Sticky Header */
@@ -96,25 +97,25 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  color: var(--color-accent);
+  color: var(--color-on-surface-variant);
   border: none;
   background: transparent;
 }
 
 .filterTab:hover {
-  color: var(--color-on-surfae);
+  color: var(--color-on-surface);
   background-color: var(--color-muted);
 }
 
 .filterTabActive {
   background-color: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
 
 .filterTabActive:hover {
   background-color: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
 }
 
 /* Mark All Button */
@@ -132,7 +133,7 @@
 }
 
 .markAllButton:hover {
-  background-color: (var(--color-primar) / 0.1);
+  background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
 }
 
 /* Notification List */
@@ -158,7 +159,7 @@
 
 .notificationUnread {
   border-left: 4px solid var(--color-primary);
-  background-color: (var(--color-primar) / 0.02);
+  background-color: color-mix(in srgb, var(--color-primary) 2%, transparent);
 }
 
 .notificationHeader {
@@ -180,27 +181,27 @@
 }
 
 .iconSuccess {
-  background-color: (var(--color-succes) / 0.1);
+  background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
   color: var(--color-success);
 }
 
 .iconWarning {
-  background-color: (var(--color-warnin) / 0.1);
+  background-color: color-mix(in srgb, var(--color-warning) 10%, transparent);
   color: var(--color-warning);
 }
 
 .iconInfo {
-  background-color: (var(--color-primar) / 0.1);
+  background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
   color: var(--color-primary);
 }
 
 .iconOffer {
-  background-color: (var(--color-erro) / 0.1);
+  background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
   color: var(--color-error);
 }
 
 .iconPromotion {
-  background-color: var(--color-accent);
+  background-color: var(--color-tertiary);
   color: white;
 }
 
@@ -231,14 +232,14 @@
 
 .notificationTime {
   font-size: 0.75rem;
-  color: var(--color-on-secondary);
+  color: var(--color-on-surface-variant);
   flex-shrink: 0;
   margin-left: 0.5rem;
 }
 
 .notificationMessage {
   font-size: 0.875rem;
-  color: var(--color-on-secondary);
+  color: var(--color-on-surface-variant);
   line-height: 1.4;
   margin-bottom: 0.75rem;
 }
