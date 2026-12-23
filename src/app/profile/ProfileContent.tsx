@@ -10,7 +10,6 @@ import styles from "@/styles/pages/profile.module.css";
 import Switch from "@/components/Switch";
 import { useLogout, useUserProfile } from "@/hooks/useAuth";
 import { useNavigation } from "@/hooks/useNavigate";
-import { useAuthStore } from "@/store/auth-store";
 import { ProfileIcon5 } from "@/components/ProfileIcons";
 import { ROUTE_PATHS } from "@/config/routes";
 
@@ -18,13 +17,10 @@ export default function ProfileContent() {
   const { theme, toggleTheme } = useTheme();
   const { navigate } = useNavigation();
   const { data: user, isLoading: isUserLoading } = useUserProfile();
-  const { mutate: logout } = useLogout();
-  const onLogout = useAuthStore().onLogout;
+  const { mutate: logout, isPending: isSigningOut } = useLogout();
 
-  const handleSignOut = async () => {
-    // first lets clear all from frontend side
-    onLogout();
-    logout();
+  const handleSignOut = () => {
+    if (!isSigningOut) logout();
   };
 
   const handleProfileMenuItems = (
@@ -141,8 +137,10 @@ export default function ProfileContent() {
             whileTap={{ scale: 0.98 }}
             className={styles.signOutButton}
             onClick={handleSignOut}
+            disabled={isSigningOut}
+            aria-busy={isSigningOut}
           >
-            Sign Out
+            {isSigningOut ? "Signing out…" : "Sign Out"}
           </motion.button>
         </div>
       </div>

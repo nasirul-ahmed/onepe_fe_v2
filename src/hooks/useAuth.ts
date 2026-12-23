@@ -10,9 +10,12 @@ import {
 import { useAuthStore } from "@/store/auth-store";
 import { User } from "@/types/user";
 import { AxiosResponse } from "axios";
+import { clearSession, startSession } from "@/lib/auth/session";
 
 interface VerifyOtpResponse {
   accessToken: string;
+  /** Native apps only; the web gets an httpOnly cookie instead. */
+  refreshToken?: string;
   user: User;
 }
 
@@ -32,13 +35,10 @@ export function useVerifyOtp() {
     mutationFn: ({ phone, otp }: { phone: string; otp: string }) =>
       verifyOtp(phone, otp),
     networkMode: "always",
-    onSuccess: (response: AxiosResponse<VerifyOtpResponse>) => {
-      const { accessToken, user } = response.data;
+    onSuccess: async (response: AxiosResponse<VerifyOtpResponse>) => {
+      const { accessToken, refreshToken, user } = response.data;
 
-      if (accessToken) {
-        localStorage.setItem("accessToken", accessToken);
-        document.cookie = `authToken=${accessToken}; path=/; max-age=86400`;
-      }
+      await startSession(accessToken, refreshToken);
 
       // Update store and sync React Query cache
       setAuthenticated(true);
@@ -71,21 +71,14 @@ export function useLogout() {
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
 
   return useMutation({
+    // Tell the server first: it revokes this session, which needs the access token still in memory.
     mutationFn: logoutApi,
-    onSuccess: () => {
-      // Clear user data from cache
-      queryClient.removeQueries({ queryKey: ["user"] });
-
-      // Clear auth token from storage
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("accessToken");
-        document.cookie = "authToken=; path=/; max-age=0";
-      }
-
-      // Update auth state
-      setAuthenticated(false);
-    },
-    onError: () => {
+    networkMode: "always",
+    // Signed out locally whatever the server said: offline, the session still ends when revoked from another device
+    // or when it expires. Never leave the user "signed in" because the logout call failed.
+    onSettled: async () => {
+      await clearSession();
+      queryClient.clear();
       setAuthenticated(false);
     },
   });

@@ -2,57 +2,77 @@
 
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import Cookies from "js-cookie";
+import { Capacitor } from "@capacitor/core";
 import { useAuthStore } from "@/store/auth-store";
-import { useUserProfile } from "@/hooks/useAuth";
-import Loader from "../Loader"; // Assuming Loader is a full screen spinner or skeleton shell
+import {
+  accessTokenExpiringSoon,
+  refreshSession,
+  restoreSession,
+  SessionEndedError,
+} from "@/lib/auth/session";
+import Loader from "../Loader";
 import configuration from "@/config/config.json";
 
-export default function AuthProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/**
+ * Restores the session before anything renders (the access token lives in memory, so every cold start and reload
+ * begins with a refresh), keeps it fresh when the app comes back to the foreground, and guards private routes.
+ */
+export default function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { isAuthenticated, isInitialized, setAuthenticated, setInitialized } = useAuthStore();
 
-  const { isAuthenticated, setInitialized, isInitialized } = useAuthStore();
-  const { isLoading } = useUserProfile();
-
-  // 1. Mark authentication as initialized once profile resolution completes
+  // 1. Cold start: restore from the refresh cookie (web) or secure storage (native), showing the loader meanwhile.
   useEffect(() => {
-    if (!isLoading) {
+    let cancelled = false;
+    restoreSession().then((signedIn) => {
+      if (cancelled) return;
+      setAuthenticated(signedIn);
       setInitialized(true);
-    }
-  }, [isLoading, setInitialized]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [setAuthenticated, setInitialized]);
 
-  // 2. Client-side Route Guard Logic (Replacing the old middleware)
+  // 2. Back in the foreground: timers don't run while the app is suspended, so refresh if the token is stale.
   useEffect(() => {
-    if (isInitialized) {
-      const isPublicRoute = configuration.publicRoutes.includes(pathname);
-      const authToken = Cookies.get("authToken");
+    if (!isAuthenticated) return;
+    const onResume = () => {
+      if (!accessTokenExpiringSoon()) return;
+      refreshSession().catch((error) => {
+        if (error instanceof SessionEndedError) setAuthenticated(false);
+      });
+    };
 
-      // Scenario A: No local token exists and trying to view a restricted page -> Kick to login
-      if (!authToken && !isPublicRoute) {
-        router.replace("/login");
-        return;
-      }
-
-      // Scenario B: Authenticated user manually tries to view /login -> Redirect to home dashboard
-      if (isAuthenticated && pathname === "/login") {
-        router.replace("/home");
-        return;
-      }
+    if (Capacitor.isNativePlatform()) {
+      let remove: (() => void) | undefined;
+      import("@capacitor/app").then(({ App }) =>
+        App.addListener("appStateChange", ({ isActive }) => isActive && onResume()).then((handle) => {
+          remove = () => handle.remove();
+        }),
+      );
+      return () => remove?.();
     }
-  }, [isAuthenticated, isInitialized, pathname, router]);
 
-  // Determine if the client route is safe to layout render
+    const onVisible = () => document.visibilityState === "visible" && onResume();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [isAuthenticated, setAuthenticated]);
+
+  // 3. Route guard.
   const isPublicRoute = configuration.publicRoutes.includes(pathname);
-  const hasToken = typeof window !== "undefined" ? !!Cookies.get("authToken") : false;
-  
-  // Show a full loader if initialization hasn't finished, 
-  // or if an unauthorized user lands on a private route to avoid flashing stale components
-  if (!isInitialized || (!hasToken && !isPublicRoute)) {
+  useEffect(() => {
+    if (!isInitialized) return;
+    if (!isAuthenticated && !isPublicRoute) {
+      router.replace("/login");
+    } else if (isAuthenticated && pathname === "/login") {
+      router.replace("/home");
+    }
+  }, [isAuthenticated, isInitialized, isPublicRoute, pathname, router]);
+
+  // The loader (not the login screen) while restoring, and instead of flashing a private page before the redirect.
+  if (!isInitialized || (!isAuthenticated && !isPublicRoute)) {
     return (
       <div className="flex h-[100dvh] w-full items-center justify-center bg-background">
         <Loader />
@@ -60,9 +80,5 @@ export default function AuthProvider({
     );
   }
 
-  return (
-    <div className="h-full w-full">
-      {children}
-    </div>
-  );
+  return <div className="h-full w-full">{children}</div>;
 }

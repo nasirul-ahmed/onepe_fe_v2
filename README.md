@@ -48,6 +48,7 @@ npm run dev                 # http://localhost:3000
 | `hooks/` | React Query hooks, navigation, device hooks |
 | `services/` | API calls, one file per backend area |
 | `store/` | Zustand stores for UI and session state |
+| `lib/auth/session.ts` | Where credentials live: access token in memory, refresh token in an httpOnly cookie (web) or Keychain/Keystore via `@aparajita/capacitor-secure-storage` (native). Restore on start, shared refresh, early refresh. See [docs/phase-a-sessions.md](../docs/phase-a-sessions.md) |
 | `lib/` | Helpers: money, API errors, receipts, service search |
 | `config/routes.ts` | Every navigable route |
 | `theme/` | MUI theme: palette, typography, shape, shadows, and one override file per component |

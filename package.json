@@ -10,6 +10,7 @@
     "check:contrast": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-contrast.mjs"
   },
   "dependencies": {
+    "@aparajita/capacitor-secure-storage": "^8.0.1",
     "@capacitor-community/contacts": "^7.2.0",
     "@capacitor/android": "^8.4.0",
     "@capacitor/app": "^8.1.0",

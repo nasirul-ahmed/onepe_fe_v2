@@ -1,27 +1,19 @@
 import { create } from "zustand";
-import Cookies from "js-cookie";
 
 interface AuthState {
-  // Only session state (not server data)
+  // Only session state (not server data). Credentials themselves live in lib/auth/session.
   isAuthenticated: boolean;
+  /** True once the startup session restore has finished (signed in or not). */
   isInitialized: boolean;
 
-  // Actions
   setAuthenticated: (authenticated: boolean) => void;
   setInitialized: (initialized: boolean) => void;
-  onLogout: () => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  isAuthenticated: !!Cookies.get("authToken"),
+  isAuthenticated: false,
   isInitialized: false,
 
   setAuthenticated: (authenticated) => set({ isAuthenticated: authenticated }),
   setInitialized: (initialized) => set({ isInitialized: initialized }),
-  onLogout: () =>
-    set(() => {
-      localStorage.removeItem("access_token");
-      Cookies.remove("authToken");
-      return { isAuthenticated: false };
-    }),
 }));
