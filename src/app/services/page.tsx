@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import ContentLayout from "@/components/ContentLayout";
 import styles from "@/styles/pages/services.module.css";
 import ServicesGrid, { ServiceTile } from "@/components/ServicesGrid";
@@ -73,19 +72,13 @@ export default function ServicesPage() {
             classes="mb-2"
           />
           <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 p-4 gap-[0.3rem] rounded-lg bg-surface-2">
-            {items.map((service, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 0 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.03 }}
-              >
-                <ServiceTile
-                  service={service}
-                  size="xs"
-                  onClick={() => handleServiceClick(service.slug)}
-                />
-              </motion.div>
+            {items.map((service) => (
+              <ServiceTile
+                key={service.slug}
+                service={service}
+                size="xs"
+                onClick={() => handleServiceClick(service.slug)}
+              />
             ))}
           </div>
         </div>

@@ -1,0 +1,12 @@
+.page {
+  position: absolute;
+  inset: 0;
+  animation: page-fade 120ms ease-out;
+}
+
+/* Starts part-way, so the page is readable from the first frame. */
+@keyframes page-fade {
+  from {
+    opacity: 0.4;
+  }
+}

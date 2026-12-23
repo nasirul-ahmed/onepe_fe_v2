@@ -233,11 +233,10 @@ export default function WalletTopupView() {
           </p>
         )}
 
-        {historyItems.map((item, index) => (
+        {historyItems.map((item) => (
           <HistoryListItem
             key={item.id}
             item={{ ...item, type: "credit" }} // a top-up always adds money
-            index={index}
             fallbackIcon={<IndianRupee />}
           />
         ))}

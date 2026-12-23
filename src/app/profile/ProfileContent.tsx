@@ -35,27 +35,6 @@ export default function ProfileContent() {
     navigate(route);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.5,
-      },
-    },
-  };
-
   // Only destinations that exist. Security, Offers and Refer & Earn return when their screens are built.
   const profileMenuItems = [
     {
@@ -71,17 +50,9 @@ export default function ProfileContent() {
 
   return (
     <ContentLayout>
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className={styles.container}
-      >
+      <div className={styles.container}>
         {/* Profile Header */}
-        <motion.div
-          variants={itemVariants}
-          className={cn(styles.profileHeader, "classicShadow bg-surface-1")}
-        >
+        <div className={cn(styles.profileHeader, "classicShadow bg-surface-1")}>
           <div className={styles.profileHeaderTop}>
             <div className={styles.userInfo}>
               <div className={styles.avatarContainer}>
@@ -113,13 +84,10 @@ export default function ProfileContent() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Theme Toggle */}
-        <motion.div
-          variants={itemVariants}
-          className={cn(styles.themeToggle, "bg-surface-1")}
-        >
+        <div className={cn(styles.themeToggle, "bg-surface-1")}>
           <div className={styles.themeToggleContent}>
             <div className={styles.themeToggleLeft}>
               {theme === "dark" ? (
@@ -142,10 +110,10 @@ export default function ProfileContent() {
               />
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Menu Items */}
-        <motion.div variants={itemVariants} className={styles.menuSection}>
+        <div className={styles.menuSection}>
           <h3 className={styles.menuSectionTitle}>Settings & Preferences</h3>
           <div className={styles.menuItems}>
             {profileMenuItems.map((item, index) => (
@@ -165,13 +133,10 @@ export default function ProfileContent() {
               </motion.button>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* Action Buttons */}
-        <motion.div
-          variants={itemVariants}
-          className={cn(styles.actionButtons, "pt-2")}
-        >
+        <div className={cn(styles.actionButtons, "pt-2")}>
           <motion.button
             whileTap={{ scale: 0.98 }}
             className={styles.signOutButton}
@@ -179,8 +144,8 @@ export default function ProfileContent() {
           >
             Sign Out
           </motion.button>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </ContentLayout>
   );
 }

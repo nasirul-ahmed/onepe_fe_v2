@@ -2,7 +2,6 @@
 
 import React from "react";
 import Chip from "@mui/material/Chip";
-import { motion } from "framer-motion";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { capitalize, cn } from "@/lib/utils";
 import { formatPaise } from "@/lib/money";
@@ -24,7 +23,6 @@ export interface HistoryItemData {
 
 interface TransactionListItemProps {
   item: HistoryItemData;
-  index: number;
   fallbackIcon: React.ReactElement<{ size?: number }>;
   onClick?: (item: HistoryItemData) => void;
 }
@@ -65,7 +63,6 @@ const STATUS_STYLES = {
 
 export default function HistoryListItem({
   item,
-  index,
   fallbackIcon,
   onClick,
 }: TransactionListItemProps) {
@@ -75,17 +72,11 @@ export default function HistoryListItem({
   const isCredit = item.type === "credit";
   const displayTitle = item.title || item.description || "Wallet Transaction";
   const DirectionIcon = isCredit ? ArrowDownLeft : ArrowUpRight;
-  const Row = onClick ? motion.button : motion.div;
+  const Row = onClick ? "button" : "div";
 
   return (
     <Row
       {...(onClick ? { type: "button" as const, onClick: () => onClick(item) } : {})}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{
-        delay: Math.min(index * 0.05, 0.24),
-        ease: "easeOut",
-      }}
       className={cn(
         "flex w-full items-center justify-between p-4 text-left bg-surface border border-outline-variant rounded-2xl shadow-[var(--shadow-elevation-1)] transition-all duration-200 group",
         onClick && "cursor-pointer hover:shadow-[var(--shadow-elevation-2)] active:scale-[0.99]",

@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Wallet from "@/components/Wallet";
 import CarouselItem from "@/components/CarouselItem";
 import Carousel from "@/components/Carousel";
-import { motion } from "framer-motion";
 import TransactionHistory from "@/components/TransactionHistory";
 import styles from "@/styles/pages/home.module.css";
 import { cn, groupByCategory } from "@/lib/utils";
@@ -21,23 +20,6 @@ import { AppService } from "@/lib/interfaces/services";
 import config from "@/config/config.json";
 import { ServicesCategory } from "@/components/modals/AllServicesModal";
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
-};
-
-const itemVariants = {
-  hidden: { y: 20, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: { duration: 0.5 },
-  },
-};
-
 export default function HomeView() {
   const { navigate } = useNavigation();
   const { data: banners } = useBanners();
@@ -53,15 +35,10 @@ export default function HomeView() {
 
   return (
     <ContentLayout>
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className={styles.container}
-      >
+      <div className={styles.container}>
         {/* Promotional Banners */}
         {banners?.items && banners.items.length > 0 && (
-          <motion.div variants={itemVariants} className="w-full">
+          <div className="w-full">
             <Carousel
               autoPlay
               loop={true}
@@ -80,16 +57,16 @@ export default function HomeView() {
                 );
               })}
             </Carousel>
-          </motion.div>
+          </div>
         )}
 
         {/* Wallet Section */}
-        <motion.div variants={itemVariants}>
+        <div>
           <Wallet />
-        </motion.div>
+        </div>
 
         {/* Available Services - Now received as props */}
-        <motion.div variants={itemVariants}>
+        <div>
           <SectionHeader
             title="Recharge & Services"
             trailing={
@@ -115,10 +92,10 @@ export default function HomeView() {
             onOpenModal={() => setServicesModalOpen(true)}
             onCloseModal={() => setServicesModalOpen(false)}
           />
-        </motion.div>
+        </div>
 
         {/* Recent Transactions */}
-        <motion.div variants={itemVariants}>
+        <div>
           <SectionHeader
             title="Transaction History"
             trailing={
@@ -131,8 +108,8 @@ export default function HomeView() {
             }
           />
           <TransactionHistory />
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </ContentLayout>
   );
 }

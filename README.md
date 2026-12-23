@@ -79,6 +79,8 @@ MUI v7 is the design system. The shared components use it. Screens still use Tai
 - Bottom tabs need `isBottomTabRoute: true` and an entry in `components/Footer.tsx`.
 - The header shows search, theme and notifications on the four tabs only. Other pages get a back button and the full width for their title, which comes from `RouteUtils.getRouteName`.
 - Back follows the steps taken in the app; after a deep link or reload it goes to the route's `parentRoute`. Opening a tab clears the steps.
+- Don't add entrance animations to pages. `PageTransition` already fades each one in, and the waits add up.
+- Pages often opened from the tabs belong in `hooks/usePreloadPages.ts`, because `router.push` doesn't preload. Check speed on a build with `../tool`, not on the dev server.
 - Pages listed in `dontShowNavsOn` in `config/config.json` have no header or bottom bar, so they need their own `h1`.
 
 **UI**

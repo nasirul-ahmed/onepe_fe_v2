@@ -1,6 +1,5 @@
 import { AppService } from "@/lib/interfaces/services";
 import { Typography } from "../Typography";
-import { motion } from "framer-motion";
 import { ServiceTile } from "../ServicesGrid";
 import ROUTES, { RouteUtils } from "@/config/routes";
 import { MODAL_TYPES, useAppStore } from "@/store/app-store";
@@ -48,19 +47,13 @@ const AllServicesModal = (props: AllServicesModalProps) => {
             {category}
           </Typography>
           <div className="grid grid-cols-4 gap-[0.3rem]">
-            {items.map((service, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 0 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.03 }}
-              >
-                <ServiceTile
-                  service={service}
-                  size="sm"
-                  onClick={() => handleServiceClick(service.slug)}
-                />
-              </motion.div>
+            {items.map((service) => (
+              <ServiceTile
+                key={service.slug}
+                service={service}
+                size="sm"
+                onClick={() => handleServiceClick(service.slug)}
+              />
             ))}
           </div>
         </div>

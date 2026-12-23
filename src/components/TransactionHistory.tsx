@@ -162,11 +162,10 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({
           <EmptyState icon={ReceiptText} message="No transactions found" />
         ) : (
           <>
-            {filtered?.map((item, index) => {
+            {filtered?.map((item) => {
               return (
                 <HistoryListItem
                   key={item.id}
-                  index={index}
                   item={item}
                   fallbackIcon={<IndianRupee />}
                   onClick={hasDetails(item) ? () => openDetails(item) : undefined}

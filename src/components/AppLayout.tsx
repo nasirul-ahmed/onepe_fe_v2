@@ -12,6 +12,7 @@ import config from "@/config/config.json";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useAndroidBackHandler } from "@/hooks/useAndroindBackHandler";
 import { useNavigation } from "@/hooks/useNavigate";
+import { usePreloadPages } from "@/hooks/usePreloadPages";
 import { cn } from "@/lib/utils";
 import styles from "@/styles/components/appLayout.module.css";
 
@@ -25,6 +26,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
   const { navigate } = useNavigation();
 
   useAndroidBackHandler();
+  usePreloadPages();
 
   React.useEffect(() => {
     if (sessionStorage.getItem(SPLASH_SHOWN_KEY)) setShowSplash(false);
