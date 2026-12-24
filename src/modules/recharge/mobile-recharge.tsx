@@ -17,6 +17,7 @@ import {
   isRejectedByServer,
 } from "@/lib/apiError";
 import { RechargeStatusView } from "./views/RechargeStatusView";
+import { RECHARGE_STEPS } from "./steps";
 
 const UNKNOWN_OUTCOME: RechargeFailure = {
   kind: "unknown",
@@ -47,7 +48,6 @@ export default function RechargeModule() {
   const searchParams = useSearchParams();
   const { navigate } = useNavigation();
   const refreshWallet = useRefreshWallet();
-  const { resetPlan } = useRechargeStore();
 
   const step = searchParams.get("step") || "details";
   const shownOrderId = searchParams.get("orderId");
@@ -85,14 +85,6 @@ export default function RechargeModule() {
     setFailure(null);
   }, [step]);
 
-  const handleContactSelected = () => {
-    navigate(`/services/recharge?step=plans`);
-  };
-
-  const handlePlanSelected = () => {
-    navigate(`/services/recharge?step=confirm`);
-  };
-
   const handleProceed = async () => {
     if (!selectedContact?.phone || !selectedPlan?.id) return;
     // Read from the store, not the render: two quick taps both see the same rendered value.
@@ -122,7 +114,8 @@ export default function RechargeModule() {
       }
       openingOrderRef.current = orderId;
       // Also when they moved to another step: the status of the order that exists comes first.
-      navigate(`/services/recharge?step=recharge-status&orderId=${orderId}`);
+      // It replaces the confirm step, so Back can't return to a payment that is already made.
+      navigate(RECHARGE_STEPS.status(orderId), { replace: true });
     } catch (error) {
       const nextFailure = toRechargeFailure(error);
       if (nextFailure.kind === "unknown") {
@@ -135,21 +128,16 @@ export default function RechargeModule() {
     }
   };
 
-  const handleReset = () => {
-    resetPlan();
-    navigate(`/services/recharge?step=plans`);
-  };
-
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative w-full">
       {step === "details" && (
-        <RechargeDetailsView onNext={handleContactSelected} />
+        <RechargeDetailsView onNext={() => navigate(RECHARGE_STEPS.plans)} />
       )}
-      {step === "plans" && <SelectPlanView onSelect={handlePlanSelected} />}
+      {step === "plans" && <SelectPlanView onSelect={() => navigate(RECHARGE_STEPS.confirm)} />}
       {step === "confirm" && (
         <ConfirmPlanView
           onProceed={handleProceed}
-          onBack={handleReset}
+          onChangePlan={() => navigate(RECHARGE_STEPS.plans)}
           isSubmitting={attempt === "submitting"}
           failure={attempt === "unknown" ? UNKNOWN_OUTCOME : failure}
           onConfirmedNotCharged={() => setAttempt("idle")}
@@ -158,7 +146,7 @@ export default function RechargeModule() {
       {step === "recharge-status" && (
         <RechargeStatusView
           onDone={() => navigate(ROUTE_PATHS.HOME)}
-          onRetry={() => navigate("/services/recharge")}
+          onRetry={() => navigate(RECHARGE_STEPS.details)}
         />
       )}
     </div>

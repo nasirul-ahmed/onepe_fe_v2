@@ -1,8 +1,8 @@
 "use client";
 
 import { IndianRupee } from "lucide-react";
-import { ROUTE_PATHS } from "@/config/routes";
 import { useNavigation } from "@/hooks/useNavigate";
+import { RECHARGE_STEPS } from "@/modules/recharge/steps";
 import type { TransactionItem } from "@/types/transaction";
 import HistoryListItem from "./HistoryListItem";
 import ServiceIcon from "./ServiceIcon";
@@ -19,8 +19,7 @@ export default function TransactionRow({ transaction, showTime }: TransactionRow
   const isRecharge = transaction.metadata?.serviceType === "MOBILE_RECHARGE" && !!transaction.reference;
 
   const openRecharge = () => {
-    const query = new URLSearchParams({ step: "recharge-status", orderId: transaction.reference ?? "" });
-    navigate(`${ROUTE_PATHS.SERVICES}/recharge?${query}`);
+    if (transaction.reference) navigate(RECHARGE_STEPS.status(transaction.reference));
   };
 
   return (

@@ -11,6 +11,7 @@ import AppSnackbar from "./AppSnackbar";
 import config from "@/config/config.json";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useAndroidBackHandler } from "@/hooks/useAndroindBackHandler";
+import { useHistoryTracking } from "@/hooks/useHistoryTracking";
 import { useNavigation } from "@/hooks/useNavigate";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePreloadPages } from "@/hooks/usePreloadPages";
@@ -26,6 +27,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
   const [showSplash, setShowSplash] = React.useState(true);
   const { navigate } = useNavigation();
 
+  useHistoryTracking();
   useAndroidBackHandler();
   usePageTitle();
   usePreloadPages();

@@ -13,6 +13,7 @@ import { cleanPhoneNumber, formatCircle, formatMobile, formatOperator } from "@/
 import { SHEET_TYPES, useAppStore } from "@/store/app-store";
 import { useRechargeStore } from "@/store/recharge-store";
 import PlanFact from "../components/PlanFact";
+import { RECHARGE_STEPS } from "../steps";
 
 export interface RechargeFailure {
   /** "unknown" means the server may have accepted the order, so retrying could charge twice. */
@@ -22,7 +23,7 @@ export interface RechargeFailure {
 
 interface ConfirmPlanViewProps {
   onProceed: () => void;
-  onBack: () => void;
+  onChangePlan: () => void;
   isSubmitting: boolean;
   failure: RechargeFailure | null;
   /** The user checked their transactions after an unknown outcome and wants to recharge again. */
@@ -32,7 +33,7 @@ interface ConfirmPlanViewProps {
 /** The last step before money moves: who gets the recharge, which plan, and what it costs. */
 export function ConfirmPlanView({
   onProceed,
-  onBack,
+  onChangePlan,
   isSubmitting,
   failure,
   onConfirmedNotCharged,
@@ -45,7 +46,7 @@ export function ConfirmPlanView({
   // Opened without a number or a plan, for example from a saved link: go back to the step that asks for it.
   useLayoutEffect(() => {
     if (contact && plan) return;
-    navigate(`/services/recharge?step=${contact ? "plans" : "details"}`);
+    navigate(contact ? RECHARGE_STEPS.plans : RECHARGE_STEPS.details, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `navigate` is new on every render
   }, [contact, plan]);
 
@@ -74,7 +75,7 @@ export function ConfirmPlanView({
           <Card className="flex flex-col gap-3 p-4">
             <div className="flex flex-wrap items-center justify-between gap-x-2">
               <h2 className="text-xs text-on-surface-variant">You pay</h2>
-              <Button size="sm" onClick={onBack} disabled={isSubmitting} className="text-primary">
+              <Button size="sm" onClick={onChangePlan} disabled={isSubmitting} className="text-primary">
                 Change Plan
               </Button>
             </div>

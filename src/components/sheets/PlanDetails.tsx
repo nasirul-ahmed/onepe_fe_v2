@@ -6,6 +6,7 @@ import { Typography } from "../Typography";
 import { useNavigation } from "@/hooks/useNavigate";
 import { MobileRechargePlan } from "@/lib/interfaces/recharge.interface";
 import { getPlanBenefits } from "@/modules/recharge/planBenefits";
+import { RECHARGE_STEPS } from "@/modules/recharge/steps";
 import { useAppStore } from "@/store/app-store";
 import { useRechargeStore } from "@/store/recharge-store";
 
@@ -36,7 +37,7 @@ const PlanDetails = ({ data }: PlanDetailsProps) => {
   const choosePlan = () => {
     setSelectedPlan(plan);
     closeSheet();
-    navigate("/services/recharge?step=confirm");
+    navigate(RECHARGE_STEPS.confirm);
   };
 
   return (

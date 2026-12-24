@@ -95,6 +95,7 @@ MUI v7 is the design system. The shared components use it. Tailwind is for layou
 - Use the shared `Button`, `TextField`, `Chip`, `Switch`, `Typography` and `SectionHeader` from `components/`. They wrap MUI.
 - Lists that load more as you scroll end with `LoadMore`. A page with only one message (coming soon, nothing here) uses `MessagePage`.
 - Ask before something that can't be undone with `openModal(MODAL_TYPES.CONFIRM_ACTION, …)`.
+- Change pages with `useNavigation()` only. Redirects and finished steps need `navigate(to, { replace: true })`, or Back goes in circles. Opening a page that is already behind the current one goes back to it.
 - Bottom sheets, dialogs and brief messages go through `store/app-store.ts`: `openSheet`, `openModal` and `showSnackbar`. `AppLayout` renders one of each. Closing the demo checkout sheet counts as a cancelled payment.
 - Show payment errors inline, not in a snackbar that disappears.
 - A new service needs an entry in `config/config.json` (the export builds its page from there), an icon in `components/ServiceIcon.tsx`, and, once its screen is built, its slug in `lib/appServices.ts` and `app/services/factory.tsx`. Services from the server without a page in the app are not shown.

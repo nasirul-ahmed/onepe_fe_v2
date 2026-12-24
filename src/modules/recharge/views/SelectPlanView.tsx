@@ -28,8 +28,7 @@ import {
   NO_PLAN_FILTERS,
   type PlanFilters,
 } from "../planFilters";
-
-const DETAILS_STEP = "/services/recharge?step=details";
+import { RECHARGE_STEPS } from "../steps";
 
 interface SelectPlanViewProps {
   onSelect: () => void;
@@ -53,10 +52,10 @@ export default function SelectPlanView({ onSelect }: SelectPlanViewProps) {
     refetch,
   } = useMobilePlans({ operatorId: contact?.operator, circleId: contact?.circle });
 
-  const changeNumber = () => navigate(DETAILS_STEP);
+  const changeNumber = () => navigate(RECHARGE_STEPS.details);
 
   useEffect(() => {
-    if (!contact) navigate(DETAILS_STEP);
+    if (!contact) navigate(RECHARGE_STEPS.details, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `navigate` is new on every render
   }, [contact]);
 

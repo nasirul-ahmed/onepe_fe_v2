@@ -4,6 +4,7 @@ import { useAppStore } from "@/store/app-store";
 import { useAuthStore } from "@/store/auth-store";
 import { useOpenTopupStore } from "@/store/open-topup-store";
 import { useRechargeAttemptStore } from "@/store/recharge-attempt-store";
+import { useNavigationStore } from "@/store/navigation-store";
 import { router } from "./navigation";
 
 vi.mock("next/navigation", () => import("./navigation"));
@@ -22,6 +23,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  useNavigationStore.getState().clear();
   cleanup();
   useOpenTopupStore.setState({ openTopup: null });
   useRechargeAttemptStore.setState({ attempt: "idle" });

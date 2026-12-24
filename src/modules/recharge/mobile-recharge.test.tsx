@@ -38,14 +38,14 @@ it("a double tap starts one recharge", async () => {
 
 it("can't be started again while the status screen is still opening", async () => {
   let finishOpening = () => {};
-  vi.spyOn(router, "push").mockImplementationOnce((to) => {
+  vi.spyOn(router, "replace").mockImplementationOnce((to) => {
     finishOpening = () => router.open(to);
   });
   const api = mockApi({ [INITIATE]: () => ({ body: { orderId: "SO_1" } }) });
   renderWithQueries(<RechargeModule />);
 
   await userEvent.click(proceedButton());
-  await vi.waitFor(() => expect(router.push).toHaveBeenCalled());
+  await vi.waitFor(() => expect(router.replace).toHaveBeenCalled());
   const button = screen.getByRole<HTMLButtonElement>("button", { name: "Starting recharge..." });
   expect(button.disabled).toBe(true);
 
