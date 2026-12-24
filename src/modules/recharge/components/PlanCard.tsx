@@ -1,47 +1,63 @@
 "use client";
 
-import { Typography } from "@/components/Typography";
-import { MobileRechargePlan } from "@/lib/interfaces/recharge.interface";
-import { motion } from "framer-motion";
+import Chip from "@mui/material/Chip";
+import Button from "@/components/Button";
+import type { MobileRechargePlan } from "@/lib/interfaces/recharge.interface";
+import { getPlanBenefits } from "../planBenefits";
 
-const PlanCard = ({
-  plan,
-  onSelect,
-}: {
+interface PlanCardProps {
   plan: MobileRechargePlan;
-  onSelect: (id: string) => void;
-}) => {
-  const talktime = plan?.benefits?.["unlimitedCalls"]
-    ? "Unlimited Calls"
-    : "NA";
-    const sms = plan?.benefits?.sms ? ` | ${plan.benefits?.["sms"]}` : "";
-  return (
-    <motion.button
-      type="button"
-      whileTap={{ scale: 0.98 }}
-      onClick={() => onSelect(plan.id)}
-      className="block w-full text-left px-4 py-3 rounded-xl border border-border bg-surface hover:bg-muted/50 cursor-pointer transition-all"
-    >
-      <div className="flex justify-between items-start mb-2">
-        <div className="flex items-center gap-2">
-          <span className="text-md font-bold text-on-surface">
-            ₹{plan.amount}
-          </span>
-        </div>
-        <span className="text-sm font-medium text-secondary">
-          {plan.validity}
-        </span>
-      </div>
-      <div className="flex text-xs flex-wrap justify-between gap-x-3 text-secondary">
-        <Typography variant={"p"} className="text-[.75rem]">
-          Data: {` ${plan.data}`}
-        </Typography>
-        <Typography variant={"p"} className="text-[.75rem]">
-          Benefits: {` ${talktime}${sms}`}
-        </Typography>
-      </div>
-    </motion.button>
-  );
-};
+  onSelect: (plan: MobileRechargePlan) => void;
+  onShowDetails: (plan: MobileRechargePlan) => void;
+}
 
-export default PlanCard;
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col">
+      <dt className="text-xs text-on-surface-variant">{label}</dt>
+      <dd className="text-sm font-semibold text-on-surface">{value}</dd>
+    </div>
+  );
+}
+
+export default function PlanCard({ plan, onSelect, onShowDetails }: PlanCardProps) {
+  const price = `₹${plan.amount}`;
+  const facts = [plan.validity, plan.data].filter(Boolean).join(", ");
+  const benefits = getPlanBenefits(plan);
+
+  return (
+    <li className="relative flex flex-col gap-2 rounded-2xl border border-outline-variant bg-surface p-4 shadow-elevation-1 has-[>button:active]:bg-surface-variant">
+      {/* Covers the card, so tapping anywhere but Details picks the plan. */}
+      <button
+        type="button"
+        aria-label={`Choose ${price} plan${facts && `, ${facts}`}`}
+        onClick={() => onSelect(plan)}
+        className="absolute inset-0 rounded-2xl"
+      />
+
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xl font-bold tabular-nums text-on-surface">{price}</span>
+          {plan.isPopular && <Chip size="small" variant="soft" color="success" label="Popular" />}
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="relative z-10 text-primary"
+          aria-label={`Details of the ${price} plan`}
+          onClick={() => onShowDetails(plan)}
+        >
+          Details
+        </Button>
+      </div>
+
+      {(plan.validity || plan.data) && (
+        <dl className="flex gap-8">
+          {plan.validity && <Fact label="Validity" value={plan.validity} />}
+          {plan.data && <Fact label="Data" value={plan.data} />}
+        </dl>
+      )}
+      {benefits.length > 0 && <p className="text-xs text-on-surface-variant">{benefits.join(" · ")}</p>}
+    </li>
+  );
+}

@@ -8,7 +8,6 @@ import SelectPlanView from "./views/SelectPlanView";
 import { ConfirmPlanView, type RechargeFailure } from "./views/ConfirmPlanView";
 import { useRechargeStore } from "@/store/recharge-store";
 import { useRechargeAttemptStore } from "@/store/recharge-attempt-store";
-import { Contact } from "@/store/recharge-store";
 import React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { initiateMobileRecharge } from "@/services/mobileRecharge.service";
@@ -71,7 +70,7 @@ export default function RechargeModule() {
     if (step !== "confirm") setFailure(null);
   }, [step]);
 
-  const handleContactSelected = (data: Partial<Contact>) => {
+  const handleContactSelected = () => {
     navigate(`/services/recharge?step=plans`);
   };
 

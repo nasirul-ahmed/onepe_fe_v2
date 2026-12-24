@@ -5,6 +5,7 @@ import Button from "../Button";
 import { Typography } from "../Typography";
 import { useNavigation } from "@/hooks/useNavigate";
 import { MobileRechargePlan } from "@/lib/interfaces/recharge.interface";
+import { getPlanBenefits } from "@/modules/recharge/planBenefits";
 import { useAppStore } from "@/store/app-store";
 import { useRechargeStore } from "@/store/recharge-store";
 
@@ -30,10 +31,7 @@ const PlanDetails = ({ data }: PlanDetailsProps) => {
   const plan = data.planDetails;
   if (!plan) return null;
 
-  const benefits = [
-    plan.benefits?.unlimitedCalls ? "Unlimited voice calls" : null,
-    typeof plan.benefits?.sms === "string" ? plan.benefits.sms : null,
-  ].filter((benefit): benefit is string => !!benefit);
+  const benefits = getPlanBenefits(plan);
 
   const choosePlan = () => {
     setSelectedPlan(plan);
@@ -44,8 +42,8 @@ const PlanDetails = ({ data }: PlanDetailsProps) => {
   return (
     <div className="space-y-5 pt-3">
       <dl className="grid grid-cols-2 gap-3">
-        <PlanFact label="Validity" value={plan.validity} />
-        <PlanFact label="Data" value={plan.data} />
+        {plan.validity && <PlanFact label="Validity" value={plan.validity} />}
+        {plan.data && <PlanFact label="Data" value={plan.data} />}
       </dl>
 
       {plan.description && (

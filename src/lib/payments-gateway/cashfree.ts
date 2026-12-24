@@ -1,7 +1,9 @@
 import { load } from '@cashfreepayments/cashfree-js';
 
 export interface CashfreeCheckoutResult {
-  paymentDetails: {
+  /** Set when the user closes the checkout, or it breaks. */
+  error?: { message?: string };
+  paymentDetails?: {
     paymentMessage: string;
     paymentStatus: 'SUCCESS' | 'FAILED' | 'PENDING' | 'CANCELLED';
     orderId: string;

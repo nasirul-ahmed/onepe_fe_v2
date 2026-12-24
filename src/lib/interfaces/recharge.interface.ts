@@ -5,7 +5,7 @@ export interface MobileRechargePlan {
   data: string;
   talktime?: string;
   badge?: string;
-  badgeColor?: "green" | "blue";
+  isPopular?: boolean;
   benefits?: Record<string, unknown>;
   description?: string;
   type?: string;

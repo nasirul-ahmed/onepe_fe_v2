@@ -34,3 +34,16 @@ export function getApiError(error: unknown): ApiError {
 export function isRejectedByServer({ status }: ApiError): boolean {
   return status !== undefined && status >= 400 && status < 500;
 }
+
+const RATE_LIMITED = 429;
+
+/** Problems that aren't about what the user entered: no connection, rate limit, server failure. */
+export function getGeneralErrorMessage({ status, retryAfterSeconds }: ApiError): string | undefined {
+  if (status === undefined) return "Couldn't reach OnePe. Check your connection and try again.";
+  if (status === RATE_LIMITED) {
+    if (!retryAfterSeconds) return "Too many tries. Wait a few minutes and try again.";
+    const minutes = Math.ceil(retryAfterSeconds / 60);
+    return `Too many tries. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+  }
+  if (status >= 500) return "Something went wrong on our side. Try again in a moment.";
+}

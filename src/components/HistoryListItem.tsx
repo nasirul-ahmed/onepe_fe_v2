@@ -38,9 +38,15 @@ const getSemanticStatus = (
   return "unknown";
 };
 
-/** Failed items moved no money, and a refunded top-up never reached the wallet. */
-const hasMovedMoney = (status: string) =>
-  getSemanticStatus(status) !== "failed" && status.toLowerCase() !== "refunded";
+/** A pending debit already holds the money, but a pending credit hasn't arrived. */
+const hasMovedMoney = ({ status, type }: HistoryItemData) => {
+  const semanticStatus = getSemanticStatus(status);
+  return semanticStatus === "success" || (semanticStatus === "pending" && type === "debit");
+};
+
+/** Failed and refunded amounts are crossed out: they aren't in the wallet and won't be. */
+const isVoid = (status: string) =>
+  getSemanticStatus(status) === "failed" || status.toLowerCase() === "refunded";
 
 const STATUS_STYLES = {
   success: {
@@ -68,8 +74,10 @@ export default function HistoryListItem({
 }: TransactionListItemProps) {
   const semanticStatus = getSemanticStatus(item.status);
   const statusStyle = STATUS_STYLES[semanticStatus];
-  const showDirection = hasMovedMoney(item.status);
+  const showDirection = hasMovedMoney(item);
   const isCredit = item.type === "credit";
+  const statusLabel =
+    isCredit && semanticStatus === "pending" ? "Awaiting confirmation" : capitalize(item.status);
   const displayTitle = item.title || item.description || "Wallet Transaction";
   const DirectionIcon = isCredit ? ArrowDownLeft : ArrowUpRight;
   const Row = onClick ? "button" : "div";
@@ -99,7 +107,7 @@ export default function HistoryListItem({
             {displayTitle}
           </h3>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Chip size="small" variant="soft" color={statusStyle.tone} label={capitalize(item.status)} />
+            <Chip size="small" variant="soft" color={statusStyle.tone} label={statusLabel} />
             <span className="text-xs font-medium text-on-surface-variant whitespace-nowrap">
               {new Date(item.createdAt).toLocaleDateString("en-IN", {
                 day: "2-digit",
@@ -116,7 +124,8 @@ export default function HistoryListItem({
         <div
           className={cn(
             "flex items-center gap-0.5 text-base font-bold tabular-nums tracking-tight",
-            !showDirection && "text-on-surface-variant line-through",
+            !showDirection && "text-on-surface-variant",
+            isVoid(item.status) && "line-through",
             showDirection && (isCredit ? "text-success" : "text-on-surface"),
           )}
         >

@@ -15,7 +15,7 @@ export function mapMobilePlanToCard(plan: MobilePlan): MobileRechargePlan {
 
     badge: plan.planCategory,
 
-    badgeColor: plan.isPopular ? "blue" : "green",
+    isPopular: plan.isPopular,
 
     benefits: plan.benefits || {}
 

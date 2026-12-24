@@ -29,10 +29,10 @@ npm run dev                 # http://localhost:3000
 |---|---|
 | `/login`, `/select-language` | Phone and OTP sign-in, with a 30-second wait between codes. Error texts are in `lib/otpErrors.ts`. Languages: "coming soon" page |
 | `/home` | Banners, wallet balance, services, recent transactions |
-| `/home/wallet-topup` | Add money (₹1–₹50,000) and top-up history |
+| `/home/wallet-topup` | Add money (₹1–₹50,000) and top-up history. After any checkout, `hooks/useWalletTopup.ts` asks the server for the result, and keeps checking an undecided one while the screen is open |
 | `/transactions` | Wallet history with search and status filters. Both apply to the transactions loaded so far |
 | `/services`, `/services/[slug]` | Service list. Only mobile recharge is built; the others show "coming soon" |
-| `/services/recharge?step=…` | `details` → `plans` → `confirm` → `recharge-status` |
+| `/services/recharge?step=…` | `details` → `plans` → `confirm` → `recharge-status`. The 10th digit starts one operator lookup; if it fails, the user stays on `details` |
 | `/search` | Finds services by name or keyword, using the search API and `config/config.json` |
 | `/notifications` | Empty until the backend has a notifications endpoint (M11.3) |
 | `/profile`, `/profile/manage-notifications` | Account details, theme, and notification preferences saved to the server |
@@ -70,7 +70,7 @@ MUI v7 is the design system. The shared components use it. Screens still use Tai
 ## Rules to know before changing code
 
 **Money**
-- Wallet, transaction and top-up amounts are **paise**: format them with `formatPaise` from `lib/money.ts`. Plan and service-order amounts are **rupees**.
+- Wallet, transaction and top-up amounts are **paise**: format them with `formatPaise` from `lib/money.ts`. Plan and service-order amounts are **rupees**: use `formatRupees`.
 - A transaction's `amount` is always positive. Its `type` (`credit` or `debit`) gives the direction.
 - Show only what the server confirms. A balance that failed to load is an error, never ₹0.00.
 - If a recharge request ends without a clear answer (timeout, 5xx), don't offer a retry: the first one may have gone through. `store/recharge-attempt-store.ts` blocks a new recharge until the user says they've checked. The backend doesn't yet have an idempotency key for this (M11.2).

@@ -1,67 +1,44 @@
 "use client";
 
-import { EllipsisVertical, LucideIcon, Phone } from "lucide-react";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { Typography } from "@/components/Typography";
+import IconButton from "@mui/material/IconButton";
+import { EllipsisVertical, Loader2, Phone } from "lucide-react";
+import { formatMobile } from "@/lib/utils";
 
 interface ContactCardProps {
-  name: string;
+  name?: string;
   phone: string;
-  leadingIcon?: string | LucideIcon;
-  onClick?: () => void;
-  onOptionClick?: (
-    e: React.MouseEvent<HTMLButtonElement>,
-    phone: string,
-  ) => void;
+  /** This number is being looked up. */
+  isBusy?: boolean;
+  onClick: () => void;
+  onOptions?: () => void;
 }
 
-const ContactCard = ({
-  name,
-  phone,
-  leadingIcon,
-  onClick,
-  onOptionClick,
-}: ContactCardProps) => {
-  const buildLeadingIcon = () => {
-    if (!leadingIcon) return <Phone size={20} />;
-
-    if (typeof leadingIcon === "string")
-      return (
-        <Image height={20} width={20} src={leadingIcon} alt="leading icon" />
-      );
-
-    const Icon = leadingIcon;
-    return <Icon size={20} />;
-  };
+/** A saved number. Tapping it starts a recharge. */
+const ContactCard = ({ name, phone, isBusy = false, onClick, onOptions }: ContactCardProps) => {
+  const number = formatMobile(phone);
+  const Icon = isBusy ? Loader2 : Phone;
 
   return (
-    <div
-      onClick={onClick}
-      className="classicShadow rounded-xl p-3 relative bg-surface border border-border/50"
-    >
-      <div className="flex justify-between items-center">
-        <div className="flex gap-4 items-center">
-          <div className="p-2 bg-primary/10 rounded-full text-primary">
-            {buildLeadingIcon()}
-          </div>
-          <div className="flex flex-col">
-            <Typography variant={"p"}>{name}</Typography>
-            <Typography variant={"p"}>+91{phone}</Typography>
-          </div>
-        </div>
-
-        <div className="relative">
-          <button
-            onClick={(e) => onOptionClick!(e, phone)}
-            aria-label={`Options for ${name}`}
-            className="flex h-11 w-11 items-center justify-center hover:bg-muted rounded-full transition-colors"
-          >
-            <EllipsisVertical size={20} className="text-secondary" />
-          </button>
-        </div>
-      </div>
+    <div className="flex items-center rounded-2xl border border-outline-variant bg-surface shadow-elevation-1">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-busy={isBusy}
+        className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-2xl p-3 text-left active:bg-surface-variant"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+          <Icon size={20} aria-hidden="true" className={isBusy ? "animate-spin" : undefined} />
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="break-words text-sm font-semibold text-on-surface">{name || number}</span>
+          {name && <span className="text-sm tabular-nums text-on-surface-variant">{number}</span>}
+        </span>
+      </button>
+      {onOptions && (
+        <IconButton onClick={onOptions} aria-label={`Options for ${name || number}`}>
+          <EllipsisVertical size={20} />
+        </IconButton>
+      )}
     </div>
   );
 };

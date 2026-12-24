@@ -7,7 +7,7 @@ import Button from "@/components/Button";
 import { useUserProfile } from "@/hooks/useAuth";
 import { useRechargeStore } from "@/store/recharge-store";
 import { useNavigation } from "@/hooks/useNavigate";
-import { cleanPhoneNumber, formatCircle } from "@/lib/utils";
+import { cleanPhoneNumber, formatCircle, formatOperator } from "@/lib/utils";
 import { ROUTE_PATHS } from "@/config/routes";
 import { SHEET_TYPES, useAppStore } from "@/store/app-store";
 
@@ -86,7 +86,7 @@ export function ConfirmPlanView({
               </Typography>
               <Typography variant="p" className="text-on-surface-variant/80">
                 {[
-                  selectedContact.operator,
+                  selectedContact.operator && formatOperator(selectedContact.operator),
                   selectedContact.circle && formatCircle(selectedContact.circle),
                 ]
                   .filter(Boolean)

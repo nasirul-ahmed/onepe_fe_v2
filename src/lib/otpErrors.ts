@@ -1,21 +1,8 @@
-import { API_ERROR_CODES, type ApiError, getApiError, isRejectedByServer } from "./apiError";
-
-const RATE_LIMITED = 429;
-
-/** Problems that aren't about what the user typed: no connection, rate limit, server failure. */
-function getGeneralMessage({ status, retryAfterSeconds }: ApiError): string | undefined {
-  if (status === undefined) return "Couldn't reach OnePe. Check your connection and try again.";
-  if (status === RATE_LIMITED) {
-    if (!retryAfterSeconds) return "Too many tries. Wait a few minutes and try again.";
-    const minutes = Math.ceil(retryAfterSeconds / 60);
-    return `Too many tries. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
-  }
-  if (status >= 500) return "Something went wrong on our side. Try again in a moment.";
-}
+import { API_ERROR_CODES, getApiError, getGeneralErrorMessage, isRejectedByServer } from "./apiError";
 
 export function getRequestOtpMessage(error: unknown): string {
   const apiError = getApiError(error);
-  return getGeneralMessage(apiError) ?? "We couldn't send a code to this number. Check it and try again.";
+  return getGeneralErrorMessage(apiError) ?? "We couldn't send a code to this number. Check it and try again.";
 }
 
 export function getVerifyOtpMessage(error: unknown): string {
@@ -32,7 +19,7 @@ export function getVerifyOtpMessage(error: unknown): string {
   }
 
   return (
-    getGeneralMessage(apiError) ??
+    getGeneralErrorMessage(apiError) ??
     (isRejectedByServer(apiError)
       ? "We couldn't log you in with this code. Request a new one."
       : "Something went wrong. Try again.")

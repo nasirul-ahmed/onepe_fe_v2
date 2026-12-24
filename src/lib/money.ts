@@ -24,3 +24,10 @@ export function formatPaise(paise: number, options: { symbol?: boolean } = {}): 
 
   return `${sign}${symbol ? "₹" : ""}${rupees}.${fraction}`;
 }
+
+/** Rupees → display text, with paise only when there are some: 399 → "₹399", 399.5 → "₹399.50". */
+export function formatRupees(rupees: number): string {
+  if (!Number.isFinite(rupees)) return "₹—";
+  const minimumFractionDigits = Number.isInteger(rupees) ? 0 : 2;
+  return `₹${rupees.toLocaleString("en-IN", { minimumFractionDigits, maximumFractionDigits: 2 })}`;
+}

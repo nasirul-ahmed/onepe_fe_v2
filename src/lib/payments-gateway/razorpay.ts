@@ -28,10 +28,11 @@ export interface RazorpayCheckoutOptions {
   prefill?: { name?: string; email?: string; contact?: string };
 }
 
+/** Resolves when the checkout ends. "finished" isn't proof of payment, and "closed" isn't proof of none. */
 export const triggerRazorpayPayment = (
   options: RazorpayCheckoutOptions,
-): Promise<void> => {
-  return new Promise((resolve, reject) => {
+): Promise<"finished" | "closed"> => {
+  return new Promise((resolve) => {
     const rzp = new window.Razorpay({
       key: options.key,
       amount: options.amount,
@@ -40,9 +41,9 @@ export const triggerRazorpayPayment = (
       name: options.name ?? "OnePe",
       description: options.description ?? "Wallet top-up",
       prefill: options.prefill ?? {},
-      handler: () => resolve(), // payment done — webhook does the real work
+      handler: () => resolve("finished"), // the webhook does the real work
       modal: {
-        ondismiss: () => reject(new Error("Payment cancelled")),
+        ondismiss: () => resolve("closed"),
       },
     });
     rzp.open();

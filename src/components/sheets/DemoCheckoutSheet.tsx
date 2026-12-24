@@ -5,7 +5,7 @@ import { CheckCircle2, Clock, Hourglass, XCircle } from "lucide-react";
 import Button from "../Button";
 import { Typography } from "../Typography";
 import { formatPaise } from "@/lib/money";
-import type { DemoCheckoutChoice } from "@/hooks/useWallet";
+import type { DemoCheckoutChoice } from "@/hooks/useWalletTopup";
 
 interface DemoCheckoutSheetProps {
   data: {

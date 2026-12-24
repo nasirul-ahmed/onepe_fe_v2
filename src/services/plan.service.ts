@@ -53,8 +53,6 @@ export async function getPlans({
   operatorId: string;
   circleId: string;
 }) {
-  const { data } = await httpClient.get<MobilePlan[]>(
-    `/plans?operatorId=${operatorId}&circleId=${circleId}`,
-  );
+  const { data } = await httpClient.get<MobilePlan[]>("/plans", { params: { operatorId, circleId } });
   return data;
 }

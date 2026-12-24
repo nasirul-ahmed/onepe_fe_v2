@@ -38,6 +38,22 @@ export function cleanPhoneNumber(phone: string): string {
   return digits.slice(-10);
 }
 
+/** Indian mobile numbers have 10 digits and start with 6-9. */
+export const isMobileNumber = (phone: string) => /^[6-9]\d{9}$/.test(phone);
+
+/** What a mobile number field should hold after typing or pasting: "+91 98765 43211" → "9876543211". */
+export function toMobileDigits(text: string): string {
+  const digits = text.replace(/\D/g, "");
+  const hasPrefix = /^(91\d{10}|0\d{10})$/.test(digits);
+  return hasPrefix ? digits.slice(-10) : digits.slice(0, 10);
+}
+
+/** "9876543211" → "+91 98765 43211" */
+export const formatMobile = (phone: string) => `+91 ${phone.slice(0, 5)} ${phone.slice(5)}`;
+
+/** "TATA_DOCOMO" → "TATA DOCOMO". For display only: the API needs the original id. */
+export const formatOperator = (operatorId: string) => operatorId.replaceAll("_", " ");
+
 export function convertObjectToQuery(object: Record<string, unknown>) {
   const params = new URLSearchParams();
   Object.entries(object).forEach(([key, value]) => {

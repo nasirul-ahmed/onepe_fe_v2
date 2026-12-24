@@ -43,6 +43,7 @@ export function useDeleteContact() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (phone: string) => deleteContact(phone),
+    networkMode: "always", // offline fails at once instead of waiting for a connection
     onSuccess: (response) => {
       queryClient.invalidateQueries({
         queryKey: ["userPreferences", "userPreference"],

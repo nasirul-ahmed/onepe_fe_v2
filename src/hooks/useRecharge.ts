@@ -46,5 +46,6 @@ export function useMobilePlans({
 export const useDetectOperatorCircle = () => {
   return useMutation({
     mutationFn: (phone: string) => detectOperatorCircle(phone),
+    networkMode: "always", // offline fails at once instead of waiting for a connection
   });
 };

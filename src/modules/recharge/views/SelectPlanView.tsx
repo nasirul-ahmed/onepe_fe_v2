@@ -1,27 +1,24 @@
 "use client";
 
-import React from "react";
+import { useEffect, useMemo, useState } from "react";
+import Badge from "@mui/material/Badge";
+import MuiChip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import { Search, SearchX, SlidersHorizontal } from "lucide-react";
 import Button from "@/components/Button";
-import ErrorState from "@/components/ErrorState";
 import EmptyState from "@/components/EmptyState";
-import SectionHeader from "@/components/SectionHeader";
+import ErrorState from "@/components/ErrorState";
 import SkeletonList from "@/components/SkeletonList";
 import TextField from "@/components/TextField";
-import { Typography } from "@/components/Typography";
-import { SHEET_TYPES, useAppStore } from "@/store/app-store";
-import {
-  ChevronRight,
-  IndianRupee,
-  Phone,
-  Search,
-  SearchX,
-  SlidersHorizontal,
-} from "lucide-react";
-import PlanCard from "../components/PlanCard";
-import { useRechargeStore } from "@/store/recharge-store";
 import { useNavigation } from "@/hooks/useNavigate";
-import { cn, formatCircle } from "@/lib/utils";
 import { useMobilePlans } from "@/hooks/useRecharge";
+import type { MobileRechargePlan } from "@/lib/interfaces/recharge.interface";
+import { formatCircle, formatMobile, formatOperator } from "@/lib/utils";
+import { SHEET_TYPES, useAppStore } from "@/store/app-store";
+import { useRechargeStore } from "@/store/recharge-store";
+import PlanCard from "../components/PlanCard";
 import {
   ALL_PLANS_TAB,
   countActiveFilters,
@@ -32,20 +29,21 @@ import {
   type PlanFilters,
 } from "../planFilters";
 
+const DETAILS_STEP = "/services/recharge?step=details";
+
 interface SelectPlanViewProps {
-  onSelect: (planId: string) => void;
+  onSelect: () => void;
 }
 
-function SelectPlanView({ onSelect }: SelectPlanViewProps) {
-  const { navigate, goBack } = useNavigation();
+export default function SelectPlanView({ onSelect }: SelectPlanViewProps) {
+  const { navigate } = useNavigation();
+  const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState(ALL_PLANS_TAB);
+  const [filters, setFilters] = useState<PlanFilters>(NO_PLAN_FILTERS);
 
-  const [search, setSearch] = React.useState("");
-  const [activeTab, setActiveTab] = React.useState(ALL_PLANS_TAB);
-  const [filters, setFilters] = React.useState<PlanFilters>(NO_PLAN_FILTERS);
-
-  const { openSheet } = useAppStore();
-  const { selectedContact, setSelectedPlan, reset } =
-    useRechargeStore();
+  const openSheet = useAppStore((state) => state.openSheet);
+  const contact = useRechargeStore((state) => state.selectedContact);
+  const setSelectedPlan = useRechargeStore((state) => state.setSelectedPlan);
 
   const {
     data: plans = [],
@@ -53,52 +51,91 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
     isError,
     isFetching,
     refetch,
-  } = useMobilePlans({
-    operatorId: selectedContact?.operator,
-    circleId: selectedContact?.circle,
-  });
+  } = useMobilePlans({ operatorId: contact?.operator, circleId: contact?.circle });
 
-  React.useEffect(() => {
-    if (!selectedContact) {
-      reset();
-      navigate("/services/recharge?step=details"); // back to start
-    }
-  }, [selectedContact]);
+  const changeNumber = () => navigate(DETAILS_STEP);
 
-  const tabs = React.useMemo(() => getPlanTabs(plans), [plans]);
-  const activeFilterCount = countActiveFilters(filters);
+  useEffect(() => {
+    if (!contact) navigate(DETAILS_STEP);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `navigate` is new on every render
+  }, [contact]);
 
-  const filteredPlans = React.useMemo(
+  const visiblePlans = useMemo(
     () => filterPlans(plans, { tab: activeTab, search, filters }),
     [plans, activeTab, search, filters],
   );
+  const quickPlans = plans.filter((plan) => plan.badge?.includes("Add-on"));
+  const activeFilterCount = countActiveFilters(filters);
 
-  const recommendedPlan = React.useMemo(() => {
-    return plans.find((p) => [349, 399].includes(p.amount));
-  }, [plans]);
+  if (!contact) return null;
 
-  const quickRecharges = React.useMemo(() => {
-    return plans.filter((p) => {
-      return p.badge?.includes("Add-on");
-    });
-  }, [plans]);
-
-  const onSelectPlan = (planId: string) => {
-    const _plan = plans.find((plan) => plan.id === planId);
-
-    if (!_plan) {
-      console.log("No plan found for id - ", planId);
-      return;
-    }
-
-    setSelectedPlan(_plan);
-
-    onSelect(planId);
+  const selectPlan = (plan: MobileRechargePlan) => {
+    setSelectedPlan(plan);
+    onSelect();
   };
 
-  const openPlanDetailSheet = () => {
-    openSheet(SHEET_TYPES.PLAN_DETAILS, { planDetails: recommendedPlan });
+  const clearSearch = () => {
+    setSearch("");
+    setActiveTab(ALL_PLANS_TAB);
+    setFilters(NO_PLAN_FILTERS);
   };
+
+  const openFilters = () =>
+    openSheet(SHEET_TYPES.PLANS_FILTERS, { filters, dataOptions: getDataOptions(plans), onApply: setFilters });
+
+  const renderBrowseControls = () => (
+    <>
+      {quickPlans.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-on-surface">Data add-ons</h2>
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-hide">
+            {quickPlans.map((plan) => (
+              <MuiChip
+                key={plan.id}
+                component="button"
+                variant="outlined"
+                className="shrink-0"
+                label={[`₹${plan.amount}`, plan.data, plan.validity].filter(Boolean).join(" · ")}
+                onClick={() => selectPlan(plan)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="flex items-center gap-2">
+        <TextField
+          type="search"
+          aria-label="Search plans"
+          placeholder="299 or 28 days"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          startAdornment={<Search size={16} aria-hidden="true" />}
+        />
+        <IconButton
+          onClick={openFilters}
+          aria-label={activeFilterCount > 0 ? `Filter plans, ${activeFilterCount} active` : "Filter plans"}
+        >
+          <Badge badgeContent={activeFilterCount} color="primary">
+            <SlidersHorizontal size={22} />
+          </Badge>
+        </IconButton>
+      </div>
+
+      <Tabs
+        value={activeTab}
+        onChange={(_, tab: string) => setActiveTab(tab)}
+        variant="scrollable"
+        scrollButtons={false}
+        aria-label="Plan type"
+        className="-mx-4 border-b border-outline-variant"
+      >
+        {getPlanTabs(plans).map((tab) => (
+          <Tab key={tab} value={tab} label={tab} />
+        ))}
+      </Tabs>
+    </>
+  );
 
   const renderPlans = () => {
     if (isLoading) return <SkeletonList count={5} />;
@@ -111,207 +148,80 @@ function SelectPlanView({ onSelect }: SelectPlanViewProps) {
         />
       );
     }
-    if (filteredPlans.length === 0) {
+    if (plans.length === 0) {
       return (
         <EmptyState
           icon={SearchX}
-          message={
-            plans.length === 0
-              ? "No plans available for this operator and circle."
-              : "No plans match your search or filters."
+          message="We don't have plans for this operator and circle yet."
+          action={
+            <Button variant="outline" size="sm" onClick={changeNumber}>
+              Try another number
+            </Button>
+          }
+        />
+      );
+    }
+    if (visiblePlans.length === 0) {
+      return (
+        <EmptyState
+          icon={SearchX}
+          message="No plans match your search or filters."
+          action={
+            <Button variant="outline" size="sm" onClick={clearSearch}>
+              Show all plans
+            </Button>
           }
         />
       );
     }
     return (
-      <div className="grid gap-2 md:grid-cols-2">
-        {filteredPlans.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} onSelect={onSelectPlan} />
+      <ul className="grid gap-3 md:grid-cols-2">
+        {visiblePlans.map((plan) => (
+          <PlanCard
+            key={plan.id}
+            plan={plan}
+            onSelect={selectPlan}
+            onShowDetails={(planDetails) => openSheet(SHEET_TYPES.PLAN_DETAILS, { planDetails })}
+          />
         ))}
-      </div>
+      </ul>
     );
   };
 
-  if (!selectedContact) return null;
+  const network = [
+    contact.operator && formatOperator(contact.operator),
+    contact.circle && formatCircle(contact.circle),
+  ].filter(Boolean);
 
   return (
     // The whole screen scrolls: a pinned header would leave no room for plans on short screens.
-    <div className="flex-1 min-h-0 w-full overflow-y-auto">
-      {/* Select Number card and basic details  */}
-      <div className="flex-none">
-        <div className="bg-on-secondary p-4 mx-4 my-2 rounded-xl">
-          <div className="flex justify-between">
-            <div className="flex items-center gap-3">
-              <Phone size={18} />
-              <div className="flex flex-col">
-                {selectedContact?.name && (
-                  <Typography variant={"p"}>
-                    {selectedContact?.name || ""}
-                  </Typography>
-                )}
-                <Typography variant={"small"}>
-                  {selectedContact?.phone}
-                </Typography>{" "}
-              </div>
-            </div>
-            <div className="flex flex-col justify-center">
-              <div className="flex flex-col items-end text-right">
-                {selectedContact.operator && (
-                  <Typography variant={"p"}>
-                    {selectedContact.operator}
-                  </Typography>
-                )}
-                {selectedContact.circle && (
-                  <Typography variant={"small"} className="text-right text-on-surface-variant">
-                    {formatCircle(selectedContact.circle)}
-                  </Typography>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={goBack}
-                className="min-h-11 self-end pl-4 text-sm font-medium text-primary"
-              >
-                Change
-              </button>
-            </div>
-          </div>
-
-          {/* Recommanded Plan details */}
-          {recommendedPlan && (
-            <div>
-              <div className="divider" />
-              <SectionHeader hideLeadingBar={true} title="Recommended Plan:" />
-              <span className="flex justify-between items-center">
-                <div className="flex items-center">
-                  <IndianRupee size={16} />
-                  <Typography weight={"bold"} variant={"h5"}>
-                    {recommendedPlan.amount}
-                  </Typography>
-                </div>
-                <Button
-                  onClick={() => onSelectPlan(recommendedPlan.id)}
-                  variant="primary"
-                  size="sm"
-                >
-                  Recharge
-                </Button>
-              </span>
-              {/* plan duration */}
-              <div className="flex flex-col min-w-0 mt-[4px]">
-                <Typography variant={"p"} className="block truncate">
-                  {recommendedPlan?.description || ""}
-                </Typography>
-                <button
-                  type="button"
-                  onClick={openPlanDetailSheet}
-                  className="min-h-11 self-start pr-4 text-sm font-medium text-primary"
-                >
-                  Plan Details
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Quick Data Recharges */}
-        {quickRecharges.length > 0 && (
-        <div className="flex flex-col gap-1 mt-2 px-4">
-          <Typography variant={"p"} weight={"medium"} className="">
-            Quick Recharges
-          </Typography>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-            {quickRecharges.map((qr) => (
-              <button
-                key={qr.id}
-                onClick={() => onSelectPlan(qr.id)}
-                className="shrink-0 flex items-center gap-1 border border-[var(--color-border)] rounded-full min-h-11 px-4 text-sm text-on-surface bg-surface active:bg-surface-variant transition-colors"
-              >
-                <Typography variant={"p"} className="text-[.7rem]">
-                  {qr.data} {" | " + qr.validity}
-                </Typography>
-                <ChevronRight size={14} className="text-on-surface-variant" />
-              </button>
-            ))}
-          </div>
-        </div>
-        )}
-
-        {/* Search plans */}
-        <div className="flex items-center gap-2 w-full mt-2 px-4">
-          <div className="flex-1 min-w-0 flex gap-1 items-center bg-surface rounded-full">
-            <TextField
-              type="search"
-              fullWidth
-              aria-label="Search plans"
-              placeholder="299 or 28 days"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              startAdornment={
-                <Search
-                  size={14}
-                  className="text-on-surface-variant shrink-0 mr-2"
-                />
-              }
-              className="bg-transparent text-on-surface placeholder:text-on-surface-variant outline-none"
-            />
-          </div>
-          <Button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              openSheet(SHEET_TYPES.PLANS_FILTERS, {
-                filters,
-                dataOptions: getDataOptions(plans),
-                onApply: setFilters,
-              });
-            }}
-            aria-label={
-              activeFilterCount > 0
-                ? `Filter plans, ${activeFilterCount} active`
-                : "Filter plans"
-            }
-            className="relative h-11 w-11 min-w-0 shrink-0 p-0 flex items-center justify-center rounded-full bg-surface active:bg-surface-variant transition-colors"
-          >
-            <SlidersHorizontal size={22} className="text-on-surface-variant" />
-            {activeFilterCount > 0 && (
-              <span
-                className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-on-primary"
-                aria-hidden="true"
-              >
-                {activeFilterCount}
-              </span>
+    <div className="min-h-0 w-full flex-1 overflow-y-auto">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4">
+        <section
+          aria-label="Number to recharge"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-outline-variant bg-surface p-4 shadow-elevation-1"
+        >
+          <div className="min-w-0">
+            <p className="break-words text-base font-semibold tabular-nums text-on-surface">
+              {contact.name || formatMobile(contact.phone)}
+            </p>
+            {contact.name && (
+              <p className="text-sm tabular-nums text-on-surface-variant">{formatMobile(contact.phone)}</p>
             )}
-          </Button>
-        </div>
-
-        {/* Plan categories */}
-        {plans.length > 0 && (
-          <div className="mt-2 flex overflow-x-auto scrollbar-hide border-b border-border">
-            {tabs.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                aria-pressed={activeTab === tab}
-                onClick={() => setActiveTab(tab)}
-                className={cn(
-                  "shrink-0 min-h-11 px-4 text-sm font-semibold transition-colors border-b-2",
-                  activeTab === tab
-                    ? "border-primary text-primary"
-                    : "border-transparent text-on-surface-variant",
-                )}
-              >
-                {tab}
-              </button>
-            ))}
+            {network.length > 0 && <p className="text-sm text-on-surface-variant">{network.join(" · ")}</p>}
           </div>
-        )}
-      </div>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={changeNumber}>
+            Change
+          </Button>
+        </section>
 
-      {/* ── Plan list ── */}
-      <div className="px-4 py-3">{renderPlans()}</div>
+        {plans.length > 0 && renderBrowseControls()}
+
+        <p role="status" className="sr-only">
+          {plans.length > 0 && `${visiblePlans.length} ${visiblePlans.length === 1 ? "plan" : "plans"}`}
+        </p>
+        {renderPlans()}
+      </div>
     </div>
   );
 }
-
-export default React.memo(SelectPlanView);
