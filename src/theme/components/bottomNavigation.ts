@@ -3,6 +3,9 @@ import type { ThemeComponents } from "./types";
 
 export const BOTTOM_NAVIGATION_HEIGHT = 60;
 
+/** Follows the text size setting, up to what fits four tabs side by side. */
+const LABEL_SIZE = "min(0.75rem, 4vw)";
+
 /** Phones in landscape: one line per tab leaves the page more height. */
 const SHORT_SCREEN = "@media (max-height: 480px)";
 
@@ -38,7 +41,7 @@ export const bottomNavigationOverrides: ThemeComponents = {
         [SHORT_SCREEN]: { flexDirection: "row", gap: 4, paddingBlock: 0, "& > svg": { paddingInline: 8 } },
       }),
       // One size in both states: MUI enlarges the selected label, which makes the bar jump.
-      label: { fontSize: "0.75rem", fontWeight: 500, "&.Mui-selected": { fontSize: "0.75rem", fontWeight: 600 } },
+      label: { fontSize: LABEL_SIZE, fontWeight: 500, "&.Mui-selected": { fontSize: LABEL_SIZE, fontWeight: 600 } },
     },
   },
 };

@@ -37,7 +37,7 @@ const CONTENT: Record<TopupResult, ResultContent> = {
     tone: "warning",
     title: "Payment not confirmed yet",
     message:
-      "Nothing has been added so far. We keep checking while this page is open. Don't pay again until this one is settled.",
+      "We couldn't confirm this payment. We'll keep checking for a few minutes. Don't pay again until this one is settled.",
   },
   unfinished: {
     icon: CircleSlash,
@@ -50,7 +50,7 @@ const CONTENT: Record<TopupResult, ResultContent> = {
     icon: XCircle,
     tone: "error",
     title: "Payment failed",
-    message: "Nothing was added to your wallet. If money left your account, check with your bank before trying again.",
+    message: "Nothing has been added to your wallet. If money left your account, wait for your balance to update before trying again.",
   },
   refunded: {
     icon: RotateCcw,
@@ -115,6 +115,8 @@ export default function TopupResultPanel({
               {isChecking ? "Checking..." : "Check again"}
             </Button>
             <Button variant="outline" fullWidth onClick={onDone}>Go to Home</Button>
+            {/* The way out when the server never settles it. */}
+            <Button fullWidth onClick={onRestart}>{"I've checked, add money again"}</Button>
           </>
         )}
         {(result === "unfinished" || result === "failed" || result === "refunded" || result === "not-started") && (

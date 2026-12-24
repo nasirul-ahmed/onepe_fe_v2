@@ -1,114 +1,71 @@
 "use client";
+
+import Card from "@mui/material/Card";
+import BannerCarousel from "@/components/banners/BannerCarousel";
+import Button from "@/components/Button";
 import ContentLayout from "@/components/ContentLayout";
-import React, { useState } from "react";
-import Wallet from "@/components/Wallet";
-import CarouselItem from "@/components/CarouselItem";
-import Carousel from "@/components/Carousel";
-import TransactionHistory from "@/components/TransactionHistory";
-import styles from "@/styles/pages/home.module.css";
-import { cn, groupByCategory } from "@/lib/utils";
-import ServicesGrid from "@/components/ServicesGrid";
-import { useBanners } from "@/hooks/useBanners";
-import DynamicBanner from "@/components/banners/DynamicBanner";
-import { BaseBanner } from "@/types/banner";
 import SectionHeader from "@/components/SectionHeader";
+import ServicesGrid from "@/components/ServicesGrid";
+import Wallet from "@/components/Wallet";
 import { ROUTE_PATHS } from "@/config/routes";
-import { useNavigation } from "@/hooks/useNavigate";
 import { useAppServices } from "@/hooks/useAppServices";
+import { useNavigation } from "@/hooks/useNavigate";
 import { MODAL_TYPES, useAppStore } from "@/store/app-store";
-import { AppService } from "@/lib/interfaces/services";
-import config from "@/config/config.json";
-import { ServicesCategory } from "@/components/modals/AllServicesModal";
+import { useAuthStore } from "@/store/auth-store";
+import RecentTransactions from "./RecentTransactions";
+
+const SERVICES_SHOWN = 8;
 
 export default function HomeView() {
   const { navigate } = useNavigation();
-  const { data: banners } = useBanners();
-  const [isServicesModalOpen, setServicesModalOpen] = useState(false);
-  const openModal = useAppStore().openModal;
-
-  const { data: initialServices } = useAppServices();
-
-  const services =
-    initialServices?.length > 0
-      ? initialServices
-      : (config.appServices satisfies AppService[]);
+  const openModal = useAppStore((state) => state.openModal);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const services = useAppServices();
 
   return (
     <ContentLayout>
-      <div className={styles.container}>
-        {/* Promotional Banners */}
-        {banners?.items && banners.items.length > 0 && (
-          <div className="w-full">
-            <Carousel
-              autoPlay
-              loop={true}
-              interval={5000}
-              showControls={false}
-              showArrows={false}
-              showDots={false}
-              className={cn(styles.carouselWrapper, "rounded-2xl")}
-              itemClassName="h-full"
-            >
-              {banners?.items?.map((banner: BaseBanner, index: number) => {
-                return (
-                  <CarouselItem key={index}>
-                    <DynamicBanner banner={banner} />
-                  </CarouselItem>
-                );
-              })}
-            </Carousel>
-          </div>
-        )}
+      <div className="flex flex-col gap-6">
+        <Wallet />
 
-        {/* Wallet Section */}
-        <div>
-          <Wallet />
-        </div>
-
-        {/* Available Services - Now received as props */}
-        <div>
+        <section className="flex flex-col gap-1">
           <SectionHeader
             title="Recharge & Services"
             trailing={
-              <button
-                onClick={() =>
-                  openModal(MODAL_TYPES.SHOW_ALL_SERVICES, {
-                    title: "All Services",
-                    size: "md",
-                    services: groupByCategory(
-                      services,
-                    ) as unknown as ServicesCategory[],
-                  })
-                }
-                className="min-h-11 pl-4 text-sm text-primary font-medium hover:underline"
+              <Button
+                size="sm"
+                aria-label="See all services"
+                className="text-primary"
+                onClick={() => openModal(MODAL_TYPES.SHOW_ALL_SERVICES, { title: "All Services", size: "md" })}
               >
-                See All
-              </button>
+                See all
+              </Button>
             }
           />
-          <ServicesGrid
-            isModalOpen={isServicesModalOpen}
-            services={initialServices?.services || []}
-            onOpenModal={() => setServicesModalOpen(true)}
-            onCloseModal={() => setServicesModalOpen(false)}
-          />
-        </div>
+          <Card className="p-2">
+            <ServicesGrid services={services.slice(0, SERVICES_SHOWN)} />
+          </Card>
+        </section>
 
-        {/* Recent Transactions */}
-        <div>
-          <SectionHeader
-            title="Transaction History"
-            trailing={
-              <button
-                onClick={() => navigate(ROUTE_PATHS.TRANSACTIONS)}
-                className="min-h-11 pl-4 text-sm text-primary font-medium hover:underline"
-              >
-                See All
-              </button>
-            }
-          />
-          <TransactionHistory />
-        </div>
+        <BannerCarousel />
+
+        {isAuthenticated && (
+          <section className="flex flex-col gap-1">
+            <SectionHeader
+              title="Recent transactions"
+              trailing={
+                <Button
+                  size="sm"
+                  aria-label="See all transactions"
+                  className="text-primary"
+                  onClick={() => navigate(ROUTE_PATHS.TRANSACTIONS)}
+                >
+                  See all
+                </Button>
+              }
+            />
+            <RecentTransactions />
+          </section>
+        )}
       </div>
     </ContentLayout>
   );

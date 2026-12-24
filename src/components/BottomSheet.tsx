@@ -12,7 +12,6 @@ const SHEET_TITLES: Record<string, string> = {
   [SHEET_TYPES.PLANS_FILTERS]: "Filters",
   [SHEET_TYPES.PLAN_DETAILS]: "Plan Details",
   [SHEET_TYPES.DEMO_CHECKOUT]: "Demo payment",
-  [SHEET_TYPES.RECHARGE_OFFERS]: "Available Offers",
   [SHEET_TYPES.CONTACT_OPTIONS]: "Contact options",
 };
 

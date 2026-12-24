@@ -14,7 +14,7 @@ export default function DesignSystem() {
   const { setTheme } = useTheme();
 
   return (
-    <main className="h-full overflow-y-auto p-4">
+    <div className="h-full overflow-y-auto p-4">
       <Stack spacing={2}>
         <Typography variant="h1">Design system</Typography>
         <Row>
@@ -33,6 +33,6 @@ export default function DesignSystem() {
         <Navigation />
         <Feedback />
       </Stack>
-    </main>
+    </div>
   );
 }

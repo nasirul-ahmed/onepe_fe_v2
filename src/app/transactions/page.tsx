@@ -1,8 +1,5 @@
-"use client";
-
-import React from "react";
-import TransactionHistory from "@/components/TransactionHistory";
+import TransactionsView from "./TransactionsView";
 
 export default function TransactionsPage() {
-  return <TransactionHistory />;
+  return <TransactionsView />;
 }

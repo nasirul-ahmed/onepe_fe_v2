@@ -20,7 +20,7 @@ const MAX_WIDTHS: Record<NonNullable<BaseModalConfig["size"]>, DialogProps["maxW
 export default function ModalContainer() {
   const titleId = useId();
   const modal = useAppStore((state) => state.modal);
-  const closeModal = useAppStore((state) => state.closeModal);
+  const dismissModal = useAppStore((state) => state.dismissModal);
   const { content, key } = useLastOpened(modal);
 
   const { title, size = "md", showCloseButton = true, closeOnOverlayClick = true } = content?.props ?? {};
@@ -28,13 +28,13 @@ export default function ModalContainer() {
   return (
     <Dialog
       open={!!modal}
-      onClose={closeOnOverlayClick ? closeModal : undefined}
+      onClose={closeOnOverlayClick ? dismissModal : undefined}
       maxWidth={MAX_WIDTHS[size]}
       aria-labelledby={titleId}
     >
       {content && (
         <>
-          <OverlayHeader title={title ?? ""} titleId={titleId} onClose={showCloseButton ? closeModal : undefined} />
+          <OverlayHeader title={title ?? ""} titleId={titleId} onClose={showCloseButton ? dismissModal : undefined} />
           <DialogContent>
             <ModalContent key={key} modal={content} />
           </DialogContent>

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
     "check:contrast": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-contrast.mjs"
   },
   "dependencies": {
@@ -28,12 +29,9 @@
     "@types/ua-parser-js": "^0.7.39",
     "axios": "^1.12.2",
     "clsx": "^2.1.1",
-    "framer-motion": "^12.23.13",
     "html-to-image": "^1.11.13",
-    "js-cookie": "^3.0.5",
     "lucide-react": "^0.544.0",
     "next": "15.5.9",
-    "next-pwa": "^5.6.0",
     "path-to-regexp": "^8.4.2",
     "react": "19.1.0",
     "react-dom": "19.1.0",
@@ -45,13 +43,17 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
-    "@types/js-cookie": "^3.0.6",
-    "@types/node": "^20",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.3",
+    "jsdom": "^29.1.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

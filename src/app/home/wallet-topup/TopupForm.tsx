@@ -86,7 +86,7 @@ export default function TopupForm({ amount, onAmountChange, onSubmit, phase, tak
         }
       />
 
-      <div role="group" aria-label="Quick amounts" className="grid grid-cols-4 gap-2">
+      <div role="group" aria-label="Quick amounts" className="grid grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))] gap-2">
         {config.quickAddAmounts.map((value) => (
           <Chip
             key={value}

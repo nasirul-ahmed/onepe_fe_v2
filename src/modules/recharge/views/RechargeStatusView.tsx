@@ -81,12 +81,12 @@ interface DetailRowProps {
 
 function DetailRow({ icon: Icon, label, value }: DetailRowProps) {
   return (
-    <div className="flex justify-between items-start gap-4 text-sm">
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-sm">
       <dt className="flex items-center gap-2 text-on-surface-variant shrink-0">
         <Icon size={16} aria-hidden="true" />
         {label}
       </dt>
-      <dd className="font-semibold text-on-surface text-right break-all select-text">{value}</dd>
+      <dd className="ml-auto min-w-0 font-semibold text-on-surface text-right break-all select-text">{value}</dd>
     </div>
   );
 }

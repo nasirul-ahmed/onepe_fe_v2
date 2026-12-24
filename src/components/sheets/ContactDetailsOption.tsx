@@ -28,7 +28,7 @@ export default function ContactDetailsOption({ data }: { data: Partial<Contact> 
   return (
     <div className="flex flex-col gap-6 pt-3">
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+        <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
           <Phone size={20} aria-hidden="true" />
         </span>
         <div className="flex min-w-0 flex-col">

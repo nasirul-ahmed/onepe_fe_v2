@@ -1,18 +1,13 @@
-import { AppService } from "@/lib/interfaces/services";
-import { lazy } from "react";
+import { type ComponentType, lazy } from "react";
+import ComingSoon from "@/components/ComingSoon";
 
-const createServiceModule = (path: string) => {
-  return lazy(() => import(`../../modules/${path}`));
+interface ServiceModuleProps {
+  slug: string;
+}
+
+/** The screen of each finished service. Add its slug to AVAILABLE_SLUGS in `lib/appServices.ts` too. */
+const MODULES: Record<string, ComponentType<ServiceModuleProps>> = {
+  recharge: lazy(() => import("@/modules/recharge/mobile-recharge")),
 };
 
-const modules: Record<
-  string,
-  React.ComponentType<Record<string, AppService | unknown>>
-> = {
-  recharge: createServiceModule("recharge/mobile-recharge"),
-  ["coming-soon"]: lazy(() => import(`../../components/ComingSoon`)),
-};
-
-export const ServiceModuleFactory = (type: string) => {
-  return modules[type] || modules["coming-soon"];
-};
+export const getServiceModule = (slug: string) => MODULES[slug] ?? ComingSoon;

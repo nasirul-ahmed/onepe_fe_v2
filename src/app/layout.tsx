@@ -1,6 +1,5 @@
 import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
-import { Inter } from "next/font/google";
 import AppLayout from "@/components/AppLayout";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import PageTransition from "@/components/PageTransition";
@@ -12,10 +11,8 @@ import React, { Suspense } from "react";
 import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
 import { Work_Sans } from "next/font/google";
-import OnepeLiquidLoader from "@/components/OnePeLoader";
+import Loader from "@/components/Loader";
 import { COLOR_SCHEME_ATTRIBUTE, COLOR_SCHEME_CONFIG } from "@/theme/colorScheme";
-
-const inter = Inter({ subsets: ["latin"] });
 
 const rocky = localFont({
   src: "./fonts/rocky.ttf",
@@ -57,7 +54,7 @@ export default function RootLayout({
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           {/* Outside Suspense, so the exported HTML already contains the colours and doesn't flash. */}
           <ThemeProvider>
-            <Suspense fallback={<OnepeLiquidLoader />}>
+            <Suspense fallback={<Loader />}>
               <QueryProvider>
                 <AuthProvider>
                   <AppLayout>

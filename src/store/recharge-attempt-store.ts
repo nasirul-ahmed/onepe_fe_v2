@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 /**
- * The one recharge request this session may have open.
+ * The one recharge request that may be open.
  * - submitting: sent, no answer yet
  * - unknown: it ended without a clear answer, so the order may exist and money may be held
  */
@@ -14,8 +14,8 @@ interface RechargeAttemptState {
 }
 
 /**
- * Kept outside the recharge screens and saved for the session, so going back, changing the plan or reloading
- * can't start a second charge. It only guards the UI: the backend needs an idempotency key (M11.2).
+ * Kept outside the recharge screens and saved on the device, so going back, changing the plan, reloading or closing
+ * the app can't start a second charge. It only guards the UI: the backend needs an idempotency key (M11.2).
  */
 export const useRechargeAttemptStore = create<RechargeAttemptState>()(
   persist(
@@ -25,10 +25,10 @@ export const useRechargeAttemptStore = create<RechargeAttemptState>()(
     }),
     {
       name: "mobile-recharge-attempt",
-      storage: createJSONStorage(() => sessionStorage),
+      storage: createJSONStorage(() => localStorage),
       merge: (saved, current) => {
         const attempt = (saved as Partial<RechargeAttemptState> | undefined)?.attempt ?? "idle";
-        // A reload lost the answer to a request that was still open.
+        // A reload or restart lost the answer to a request that was still open.
         return { ...current, attempt: attempt === "submitting" ? "unknown" : attempt };
       },
     },

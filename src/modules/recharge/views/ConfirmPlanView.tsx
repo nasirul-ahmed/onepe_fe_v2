@@ -1,15 +1,18 @@
 "use client";
 
-import React from "react";
-import { ChevronDown } from "lucide-react";
-import { Typography } from "@/components/Typography";
+import { useLayoutEffect } from "react";
+import Alert from "@mui/material/Alert";
+import Card from "@mui/material/Card";
 import Button from "@/components/Button";
-import { useUserProfile } from "@/hooks/useAuth";
-import { useRechargeStore } from "@/store/recharge-store";
-import { useNavigation } from "@/hooks/useNavigate";
-import { cleanPhoneNumber, formatCircle, formatOperator } from "@/lib/utils";
+import { Typography } from "@/components/Typography";
 import { ROUTE_PATHS } from "@/config/routes";
+import { useUserProfile } from "@/hooks/useAuth";
+import { useNavigation } from "@/hooks/useNavigate";
+import { formatRupees } from "@/lib/money";
+import { cleanPhoneNumber, formatCircle, formatMobile, formatOperator } from "@/lib/utils";
 import { SHEET_TYPES, useAppStore } from "@/store/app-store";
+import { useRechargeStore } from "@/store/recharge-store";
+import PlanFact from "../components/PlanFact";
 
 export interface RechargeFailure {
   /** "unknown" means the server may have accepted the order, so retrying could charge twice. */
@@ -17,8 +20,8 @@ export interface RechargeFailure {
   message: string;
 }
 
-interface _PageProps {
-  onProceed?: () => void;
+interface ConfirmPlanViewProps {
+  onProceed: () => void;
   onBack: () => void;
   isSubmitting: boolean;
   failure: RechargeFailure | null;
@@ -26,171 +29,102 @@ interface _PageProps {
   onConfirmedNotCharged: () => void;
 }
 
+/** The last step before money moves: who gets the recharge, which plan, and what it costs. */
 export function ConfirmPlanView({
   onProceed,
   onBack,
   isSubmitting,
   failure,
   onConfirmedNotCharged,
-}: _PageProps) {
+}: ConfirmPlanViewProps) {
   const { navigate } = useNavigation();
   const { data: user } = useUserProfile();
+  const openSheet = useAppStore((state) => state.openSheet);
+  const { selectedContact: contact, selectedPlan: plan } = useRechargeStore();
 
-  const openSheet = useAppStore().openSheet;
-  const selectedContact = useRechargeStore().selectedContact;
-  const selectedPlan = useRechargeStore().selectedPlan;
+  // Opened without a number or a plan, for example from a saved link: go back to the step that asks for it.
+  useLayoutEffect(() => {
+    if (contact && plan) return;
+    navigate(`/services/recharge?step=${contact ? "plans" : "details"}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `navigate` is new on every render
+  }, [contact, plan]);
 
-  const isUser = selectedContact?.phone === cleanPhoneNumber(user?.phone || "");
-  const userFullName =
-    user?.firstName && user?.lastName
-      ? `${user.firstName} ${user.lastName}`
-      : "User";
+  if (!contact || !plan) return null;
 
-  const openPlanDetailsSheet = () => {
-    openSheet(SHEET_TYPES.PLAN_DETAILS, { planDetails: selectedPlan });
-  };
-
-  React.useLayoutEffect(() => {
-    if (!selectedContact && !selectedPlan) {
-      navigate("/services/recharge?step=details");
-    }
-    if (selectedContact && !selectedPlan) {
-      navigate("/services/recharge?step=plans");
-    }
-  }, [selectedContact, selectedPlan]);
-
-  if (!selectedContact || !selectedPlan) return null;
+  const isOwnNumber = contact.phone === cleanPhoneNumber(user?.phone ?? "");
+  const ownName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+  const name = isOwnNumber ? ownName : contact.name;
+  const network = [contact.operator && formatOperator(contact.operator), contact.circle && formatCircle(contact.circle)]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-surface-variant/30">
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        <div className="bg-surface rounded-3xl p-5 shadow-sm border border-outline-variant">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="w-12 h-12 rounded-full shrink-0 bg-primary flex items-center justify-center text-on-primary font-bold text-xl">
-              {selectedContact?.operator?.charAt(0).toUpperCase() ?? ""}
-            </div>
-            <div className="flex flex-col items-start">
-              {isUser && (
-                <Typography variant="p" weight="bold">
-                  {`${userFullName}`}
-                </Typography>
-              )}
-              <Typography
-                variant="p"
-                weight={"bold"}
-                className="text-on-surface-variant"
-              >
-                {isUser
-                  ? cleanPhoneNumber(user?.phone || "")
-                  : selectedContact?.phone}
-              </Typography>
-              <Typography variant="p" className="text-on-surface-variant/80">
-                {[
-                  selectedContact.operator && formatOperator(selectedContact.operator),
-                  selectedContact.circle && formatCircle(selectedContact.circle),
-                ]
-                  .filter(Boolean)
-                  .join(" - ")}
-              </Typography>
-            </div>
-          </div>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
+          <Card className="p-4">
+            <h2 className="text-xs text-on-surface-variant">Recharge for</h2>
+            <p className="break-words text-lg font-semibold tabular-nums text-on-surface">
+              {name || formatMobile(contact.phone)}
+            </p>
+            {name && <p className="text-sm tabular-nums text-on-surface-variant">{formatMobile(contact.phone)}</p>}
+            {network && <p className="text-sm text-on-surface-variant">{network}</p>}
+          </Card>
 
-          <div className="divider mb-4" />
-
-          {/* Plan Details Section */}
-          <div className="flex justify-between items-center mb-4">
-            <Typography variant="h5" weight="bold">
-              Plan Info
-            </Typography>
-            <Button
-              onClick={onBack}
-              disabled={isSubmitting}
-              className="text-primary text-sm font-semibold"
-            >
-              Change Plan
-            </Button>
-          </div>
-
-          <div className="flex items-center justify-around gap-6 mb-3">
-            <Typography variant="h4" weight="bold">
-              ₹{selectedPlan?.amount}
-            </Typography>
-            <div className="flex flex-col">
-              <Typography variant="p" className="text-on-surface-variant">
-                Validity
-              </Typography>
-              <Typography variant="p" weight="bold">
-                {selectedPlan?.validity}
-              </Typography>
-            </div>
-            <div className="flex flex-col">
-              <Typography variant="p" className="text-on-surface-variant">
-                Data
-              </Typography>
-              <Typography variant="p" weight="bold">
-                {selectedPlan?.data}
-              </Typography>
-            </div>
-          </div>
-
-          <Typography
-            variant="p"
-            className="text-on-surface-variant leading-relaxed block mb-4"
-          >
-            {selectedPlan?.description}
-          </Typography>
-
-          {/* Collapsible Details Trigger */}
-          <button
-            onClick={openPlanDetailsSheet}
-            className="w-full min-h-11 bg-surface-variant/50 rounded-xl flex items-center justify-center gap-2 text-sm font-medium"
-          >
-            View Plan Details <ChevronDown size={16} />
-          </button>
-        </div>
-
-        {failure && (
-          <div
-            role="alert"
-            className="flex flex-col items-start gap-3 rounded-2xl bg-error-container p-4 text-sm text-on-error-container"
-          >
-            <p>{failure.message}</p>
-            {failure.kind === "insufficient-balance" && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate(ROUTE_PATHS.WALLET_TOPUP)}
-              >
-                Add money
+          <Card className="flex flex-col gap-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-2">
+              <h2 className="text-xs text-on-surface-variant">You pay</h2>
+              <Button size="sm" onClick={onBack} disabled={isSubmitting} className="text-primary">
+                Change Plan
               </Button>
-            )}
-            {failure.kind === "unknown" && (
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate(ROUTE_PATHS.TRANSACTIONS)}
-                >
-                  Check transactions
+            </div>
+            <Typography variant="amount">{formatRupees(Number(plan.amount))}</Typography>
+            <dl className="flex flex-wrap gap-x-8 gap-y-2">
+              {plan.validity && <PlanFact label="Validity" value={plan.validity} />}
+              {plan.data && <PlanFact label="Data" value={plan.data} />}
+            </dl>
+            {plan.description && <Typography variant="muted">{plan.description}</Typography>}
+            <Button
+              variant="outline"
+              size="sm"
+              className="self-start"
+              onClick={() => openSheet(SHEET_TYPES.PLAN_DETAILS, { planDetails: plan })}
+            >
+              View Plan Details
+            </Button>
+          </Card>
+
+          {failure && (
+            <Alert severity="error">
+              <p>{failure.message}</p>
+              {failure.kind === "insufficient-balance" && (
+                <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate(ROUTE_PATHS.WALLET_TOPUP)}>
+                  Add money
                 </Button>
-                <Button size="sm" className="underline" onClick={onConfirmedNotCharged}>
-                  {"I've checked, recharge again"}
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+              {failure.kind === "unknown" && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={() => navigate(ROUTE_PATHS.TRANSACTIONS)}>
+                    Check transactions
+                  </Button>
+                  <Button size="sm" className="underline" onClick={onConfirmedNotCharged}>
+                    {"I've checked, recharge again"}
+                  </Button>
+                </div>
+              )}
+            </Alert>
+          )}
+        </div>
       </div>
 
-      {/* Fixed Bottom Action Section */}
-      <div className="shrink-0 p-4">
+      <div className="shrink-0 border-t border-outline-variant bg-surface p-4">
         <Button
           onClick={onProceed}
           disabled={isSubmitting || failure?.kind === "unknown"}
           aria-busy={isSubmitting}
           variant="primary"
-          size="xl"
-          fullWidth
+          size="lg"
+          className="mx-auto flex w-full max-w-2xl"
         >
           {isSubmitting ? "Starting recharge..." : "Proceed to Recharge"}
         </Button>

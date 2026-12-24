@@ -28,7 +28,7 @@ export default function OverlayHeader({ title, titleId, onClose }: OverlayHeader
         borderColor: "divider",
       }}
     >
-      <Typography id={titleId} variant="h4" component="h2">
+      <Typography id={titleId} variant="h4" component="h2" sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
         {title}
       </Typography>
       {onClose && (

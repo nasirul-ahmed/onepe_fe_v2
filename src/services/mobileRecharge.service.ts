@@ -1,5 +1,8 @@
 import httpClient from "@/lib/clients/httpClient";
 
+/** Long enough for a slow network. After it the outcome is unknown, which the user is told. */
+const INITIATE_TIMEOUT_MS = 60_000;
+
 interface RechargePayload {
   mobileNumber: string;
   operatorId: string;
@@ -21,6 +24,7 @@ export async function initiateMobileRecharge(payload: RechargePayload) {
   const { data } = await httpClient.post<{ orderId: string }>(
     "/services/mobile-recharge/initiate",
     payload,
+    { timeout: INITIATE_TIMEOUT_MS },
   );
   return data;
 }

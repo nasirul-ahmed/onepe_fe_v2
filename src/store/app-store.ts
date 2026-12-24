@@ -1,24 +1,14 @@
 import { create } from "zustand";
-import { ROUTE_PATHS } from "@/config/routes";
-import { ServicesCategory } from "@/components/modals/AllServicesModal";
-
-export const ActiveTab = {
-  homepage: ROUTE_PATHS.HOME,
-  profile: ROUTE_PATHS.PROFILE,
-} as const;
-
-export type ActiveTab = (typeof ActiveTab)[keyof typeof ActiveTab];
 
 export const SHEET_TYPES = {
   PLANS_FILTERS: "plans-filters",
   CONTACT_OPTIONS: "contact-options",
-  RECHARGE_OFFERS: "recharge-offers",
   PLAN_DETAILS: "plan-details",
   DEMO_CHECKOUT: "demo-checkout",
 } as const;
 
 export const MODAL_TYPES = {
-  CONFIRM_PAYMENT: "confirm-payment",
+  CONFIRM_ACTION: "confirm-action",
   SHOW_ALL_SERVICES: "show-all-service",
 } as const;
 
@@ -32,12 +22,14 @@ export interface BaseModalConfig {
 }
 
 export type ModalPayloadMap = {
-  [MODAL_TYPES.CONFIRM_PAYMENT]: BaseModalConfig & {
-    amount: number;
+  [MODAL_TYPES.CONFIRM_ACTION]: BaseModalConfig & {
+    message: string;
+    confirmLabel: string;
+    /** The dialog stays open, busy, until this settles. A rejection shows `errorMessage` and allows a retry. */
+    onConfirm: () => Promise<unknown>;
+    errorMessage: string;
   };
-  [MODAL_TYPES.SHOW_ALL_SERVICES]: BaseModalConfig & {
-    services?: ServicesCategory[];
-  };
+  [MODAL_TYPES.SHOW_ALL_SERVICES]: BaseModalConfig;
 };
 
 export type ActiveModalState =
@@ -56,9 +48,6 @@ export interface SnackbarState {
 }
 
 interface AppState {
-  activeTab: ActiveTab;
-  isLoading: boolean;
-
   // BottomSheet related states
   activeSheet: string | null;
   sheetData: Record<string, unknown> | null;
@@ -67,30 +56,27 @@ interface AppState {
   modal: ActiveModalState;
   openModal: <T extends ModalType>(type: T, props: ModalPayloadMap[T]) => void;
   closeModal: () => void;
-  isModalOpen: (id: ModalType) => boolean;
+  /** Closing by the user: X, backdrop, Escape or Android's back button. */
+  dismissModal: () => void;
+  /** While true the user can't dismiss the dialog, so its result can't be missed. */
+  isModalBusy: boolean;
+  setModalBusy: (isBusy: boolean) => void;
 
   snackbar: SnackbarState | null;
   /** Brief feedback that needs no answer. Show errors about a payment inline instead. */
   showSnackbar: (message: string, durationMs?: number) => void;
   hideSnackbar: () => void;
 
-  setActiveTab: (tab: ActiveTab) => void;
-  setLoading: (loading: boolean) => void;
   openSheet: (id: string, data?: Record<string, unknown>) => void;
   closeSheet: () => void;
-  isSheetOpen: (id: SheetType) => boolean;
 }
 
-export const useAppStore = create<AppState>()((set, get) => ({
-  activeTab: ActiveTab.homepage,
-  isLoading: false,
+export const useAppStore = create<AppState>()((set) => ({
   activeSheet: null,
   sheetData: null,
   modal: null,
+  isModalBusy: false,
   snackbar: null,
-
-  setActiveTab: (tab) => set({ activeTab: tab }),
-  setLoading: (loading) => set({ isLoading: loading }),
 
   openSheet: (id, data = {}) =>
     set({
@@ -104,16 +90,15 @@ export const useAppStore = create<AppState>()((set, get) => ({
       sheetData: null,
     }),
 
-  isSheetOpen: (id) => get().activeSheet === id,
-
   openModal: (type, props) =>
     set({
       modal: { type, props } as ActiveModalState,
+      isModalBusy: false,
     }),
 
-  closeModal: () => set({ modal: null }),
-
-  isModalOpen: (id) => get().modal?.type === id,
+  closeModal: () => set({ modal: null, isModalBusy: false }),
+  dismissModal: () => set(({ isModalBusy }) => (isModalBusy ? {} : { modal: null })),
+  setModalBusy: (isModalBusy) => set({ isModalBusy }),
 
   showSnackbar: (message, durationMs) => set({ snackbar: { message, durationMs } }),
   hideSnackbar: () => set({ snackbar: null }),

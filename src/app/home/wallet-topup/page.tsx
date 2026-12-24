@@ -6,8 +6,8 @@ import WalletTopupView from "./WalletTopupView";
 // async client component (the previous version) is not supported by React.
 export default function WalletTopup() {
   return (
-    <main className="h-full overflow-y-auto">
+    <div className="h-full overflow-y-auto">
       <WalletTopupView />
-    </main>
+    </div>
   );
 }

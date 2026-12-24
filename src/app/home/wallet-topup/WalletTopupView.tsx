@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import GlowCard from "@/components/GlowCard";
+import Card from "@mui/material/Card";
 import WalletBalance from "@/components/WalletBalance";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useNavigation } from "@/hooks/useNavigate";
@@ -15,7 +15,8 @@ export default function WalletTopupView() {
   const { navigate } = useNavigation();
   const [amount, setAmount] = useState("");
   const [hasRestarted, setHasRestarted] = useState(false);
-  const { topup, confirmByOrder, phase, outcome, clearOutcome, checkAgain, isChecking } = useWalletTopup();
+  const { topup, confirmByOrder, resumeOpenTopup, phase, outcome, clearOutcome, checkAgain, isChecking } =
+    useWalletTopup();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -26,7 +27,10 @@ export default function WalletTopupView() {
 
     // Cashfree redirect flows come back here with ?order_id= (backend return_url). Ask the server what happened.
     const orderId = params.get("order_id");
-    if (!orderId) return;
+    if (!orderId) {
+      resumeOpenTopup();
+      return;
+    }
     window.history.replaceState(null, "", window.location.pathname); // a refresh must not re-run this
     confirmByOrder(orderId);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
@@ -40,11 +44,11 @@ export default function WalletTopupView() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pb-6 pt-3">
-      <GlowCard className="p-4">
-        <WalletBalance large />
-      </GlowCard>
+      <Card className="p-4">
+        <WalletBalance />
+      </Card>
 
-      <GlowCard className="px-4 py-5">
+      <Card className="px-4 py-5">
         {outcome ? (
           <TopupResultPanel
             outcome={outcome}
@@ -62,7 +66,7 @@ export default function WalletTopupView() {
             takeFocus={hasRestarted}
           />
         )}
-      </GlowCard>
+      </Card>
 
       <TopupHistory />
     </div>

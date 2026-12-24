@@ -1,12 +1,6 @@
-import { allBanners } from "@/services/banners.services";
 import { useQuery } from "@tanstack/react-query";
+import { getHomeBanners } from "@/services/banners.services";
 
-export const APP_BANNERS_QUERY_KEYS = ["app-banners", "banners"];
-
-export function useBanners() {
-  return useQuery({
-    queryKey: APP_BANNERS_QUERY_KEYS,
-    queryFn: () => allBanners(),
-    staleTime: 5000,
-  });
+export function useHomeBanners() {
+  return useQuery({ queryKey: ["app-banners"], queryFn: getHomeBanners });
 }

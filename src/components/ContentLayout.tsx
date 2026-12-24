@@ -9,9 +9,9 @@ interface ContentLayoutProps {
 
 /** Scrollable page body. Loading is shown by each section, so one request never hides the whole page. */
 const ContentLayout = ({ children, className }: ContentLayoutProps) => (
-  <main className={cn(styles.contentLayout, className)}>
+  <div className={cn(styles.contentLayout, className)}>
     <div className={styles.contentContainer}>{children}</div>
-  </main>
+  </div>
 );
 
 export default ContentLayout;

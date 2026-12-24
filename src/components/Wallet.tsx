@@ -1,37 +1,31 @@
 "use client";
 
-import { WalletIcon, Zap } from "lucide-react";
-import Button from "./Button";
-import { useNavigation } from "@/hooks/useNavigate";
+import Card from "@mui/material/Card";
+import { Plus } from "lucide-react";
 import ROUTES from "@/config/routes";
-import GlowCard from "./GlowCard";
+import { useNavigation } from "@/hooks/useNavigate";
+import { useAuthStore } from "@/store/auth-store";
+import Button from "./Button";
 import WalletBalance from "./WalletBalance";
 
-const Wallet = () => {
+/** The Home wallet card. Signed-out visitors get "Log in" from WalletBalance instead of "Add Money". */
+export default function Wallet() {
   const { navigate } = useNavigation();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   return (
-    <div className="flex-none">
-      <GlowCard className="p-4">
-        {/* Pinned to the corner, so a long balance and both buttons keep the full width on narrow phones. */}
-        <div className="absolute right-0 top-0 flex h-14 w-14 items-center justify-center rounded-2xl border border-outline-variant bg-surface-2 text-primary shadow-elevation-1">
-          <Zap size={30} fill="currentColor" aria-hidden="true" />
-        </div>
-        <WalletBalance
-          action={
-            <Button
-              variant="primary"
-              size="sm"
-              icon={WalletIcon}
-              onClick={() => navigate(ROUTES.WALLET_TOPUP.path)}
-            >
-              Add Money
-            </Button>
-          }
-        />
-      </GlowCard>
-    </div>
+    <Card className="flex flex-col gap-2 p-4 shadow-elevation-1">
+      <WalletBalance />
+      {isAuthenticated && (
+        <Button
+          variant="primary"
+          icon={Plus}
+          onClick={() => navigate(ROUTES.WALLET_TOPUP.path)}
+          className="w-full sm:w-auto sm:self-start"
+        >
+          Add Money
+        </Button>
+      )}
+    </Card>
   );
-};
-
-export default Wallet;
+}

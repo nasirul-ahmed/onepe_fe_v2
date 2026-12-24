@@ -1,3 +1,13 @@
+/** GET /wallet/balance — amounts are PAISE. */
+export interface WalletBalance {
+  walletId: string;
+  totalBalance: number;
+  /** Reserved for recharges in progress. */
+  heldBalance: number;
+  /** What can be spent: total minus held. */
+  availableBalance: number;
+}
+
 export interface WalletTopup {
   id: string;
   referenceId: string;

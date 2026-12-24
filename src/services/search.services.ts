@@ -6,10 +6,3 @@ export async function fetchSearch<T>(q: string): Promise<T> {
   );
   return data as T;
 }
-
-export async function fetchSuggestions(q: string) {
-  const { data } = await httpClient.get(
-    `/search/suggestions?q=${encodeURIComponent(q)}`,
-  );
-  return data;
-}

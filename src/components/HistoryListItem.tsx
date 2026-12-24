@@ -2,9 +2,9 @@
 
 import React from "react";
 import Chip from "@mui/material/Chip";
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
-import { capitalize, cn } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import type { TransactionType } from "@/types/transaction";
 
 export interface HistoryItemData {
@@ -16,15 +16,15 @@ export interface HistoryItemData {
   amount: number;
   /** credit = money into the wallet, debit = money out of it. */
   type: TransactionType;
-  currency?: string;
   createdAt: Date | string;
-  icon?: React.ReactElement<{ size?: number }>;
 }
 
 interface TransactionListItemProps {
   item: HistoryItemData;
-  fallbackIcon: React.ReactElement<{ size?: number }>;
-  onClick?: (item: HistoryItemData) => void;
+  icon: React.ReactNode;
+  /** Shows the time instead of the date, for lists grouped by day. */
+  showTime?: boolean;
+  onClick?: () => void;
 }
 
 const getSemanticStatus = (
@@ -43,6 +43,8 @@ const hasMovedMoney = ({ status, type }: HistoryItemData) => {
   const semanticStatus = getSemanticStatus(status);
   return semanticStatus === "success" || (semanticStatus === "pending" && type === "debit");
 };
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Failed and refunded amounts are crossed out: they aren't in the wallet and won't be. */
 const isVoid = (status: string) =>
@@ -69,7 +71,8 @@ const STATUS_STYLES = {
 
 export default function HistoryListItem({
   item,
-  fallbackIcon,
+  icon,
+  showTime = false,
   onClick,
 }: TransactionListItemProps) {
   const semanticStatus = getSemanticStatus(item.status);
@@ -79,51 +82,44 @@ export default function HistoryListItem({
   const statusLabel =
     isCredit && semanticStatus === "pending" ? "Awaiting confirmation" : capitalize(item.status);
   const displayTitle = item.title || item.description || "Wallet Transaction";
-  const DirectionIcon = isCredit ? ArrowDownLeft : ArrowUpRight;
   const Row = onClick ? "button" : "div";
 
   return (
     <Row
-      {...(onClick ? { type: "button" as const, onClick: () => onClick(item) } : {})}
+      {...(onClick ? { type: "button" as const, onClick } : {})}
       className={cn(
-        "flex w-full items-center justify-between p-4 text-left bg-surface border border-outline-variant rounded-2xl shadow-[var(--shadow-elevation-1)] transition-all duration-200 group",
+        "flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 p-4 text-left bg-surface border border-outline-variant rounded-2xl shadow-[var(--shadow-elevation-1)] transition-all duration-200 group",
         onClick && "cursor-pointer hover:shadow-[var(--shadow-elevation-2)] active:scale-[0.99]",
       )}
     >
       {/* Left Column: Icon and Core Text */}
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex min-w-0 flex-1 basis-32 items-center gap-3">
         <div
           className={cn(
-            "flex items-center justify-center w-11 h-11 rounded-full transition-colors shrink-0",
+            "flex items-center justify-center w-[44px] h-[44px] rounded-full shrink-0",
             statusStyle.icon,
           )}
           aria-hidden="true"
         >
-          {React.cloneElement(item.icon ?? fallbackIcon, { size: 20 })}
+          {icon}
         </div>
 
         <div className="flex flex-col min-w-0 gap-1">
-          <h3 className="text-sm font-semibold tracking-wide truncate text-on-surface">
-            {displayTitle}
-          </h3>
+          <h3 className="break-words text-sm font-semibold text-on-surface">{displayTitle}</h3>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Chip size="small" variant="soft" color={statusStyle.tone} label={statusLabel} />
             <span className="text-xs font-medium text-on-surface-variant whitespace-nowrap">
-              {new Date(item.createdAt).toLocaleDateString("en-IN", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-              })}
+              {showTime ? formatTime(item.createdAt) : formatDate(item.createdAt)}
             </span>
           </div>
         </div>
       </div>
 
       {/* Right Column: amount, with a direction only when it changes the wallet. */}
-      <div className="flex flex-col items-end shrink-0 pl-2">
+      <div className="ml-auto flex max-w-full flex-col items-end">
         <div
           className={cn(
-            "flex items-center gap-0.5 text-base font-bold tabular-nums tracking-tight",
+            "flex items-center gap-0.5 text-base font-bold tabular-nums tracking-tight [overflow-wrap:anywhere]",
             !showDirection && "text-on-surface-variant",
             isVoid(item.status) && "line-through",
             showDirection && (isCredit ? "text-success" : "text-on-surface"),
@@ -131,16 +127,12 @@ export default function HistoryListItem({
         >
           {showDirection && (
             <>
-              <DirectionIcon size={16} aria-hidden="true" />
               <span className="sr-only">{isCredit ? "Money in" : "Money out"}</span>
               <span aria-hidden="true">{isCredit ? "+" : "−"}</span>
             </>
           )}
           {formatPaise(Math.abs(item.amount))}
         </div>
-        <span className="text-[11px] font-medium text-on-surface-variant tracking-wider">
-          {item.currency || "INR"}
-        </span>
       </div>
     </Row>
   );

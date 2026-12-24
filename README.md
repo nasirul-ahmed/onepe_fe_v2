@@ -18,24 +18,26 @@ npm run dev                 # http://localhost:3000
 | `npm run build` | Static export into `out/`. Stop the dev server first: both use `.next` |
 | `npx tsc --noEmit` | Typecheck |
 | `npx eslint src` | Lint |
+| `npm test` | Unit and component tests (Vitest, Testing Library) |
 | `npm run check:contrast` | Checks the theme's colour pairs against WCAG AA in light and dark. Run it after changing `src/theme/palette.ts` |
 | `npx cap sync` | Copy `out/` into the `android/` and `ios/` projects (run after a build) |
 
-`NEXT_PUBLIC_*` values are fixed at build time, so rebuild after changing them. `npm run start` doesn't work with a static export. There is no automated frontend test suite yet.
+`NEXT_PUBLIC_*` values are fixed at build time, so rebuild after changing them. `npm run start` doesn't work with a static export.
 
 ## Screens
 
 | Route | What it does |
 |---|---|
 | `/login`, `/select-language` | Phone and OTP sign-in, with a 30-second wait between codes. Error texts are in `lib/otpErrors.ts`. Languages: "coming soon" page |
-| `/home` | Banners, wallet balance, services, recent transactions |
-| `/home/wallet-topup` | Add money (₹1–₹50,000) and top-up history. After any checkout, `hooks/useWalletTopup.ts` asks the server for the result, and keeps checking an undecided one while the screen is open |
-| `/transactions` | Wallet history with search and status filters. Both apply to the transactions loaded so far |
-| `/services`, `/services/[slug]` | Service list. Only mobile recharge is built; the others show "coming soon" |
+| `/home` | Wallet balance (and money on hold), services, live banners, the 5 latest transactions. Signed-out visitors see the services and a login button |
+| `/home/wallet-topup` | Add money (₹1–₹50,000) and top-up history. After any checkout, `hooks/useWalletTopup.ts` asks the server for the result and keeps checking an undecided one for a few minutes. An open top-up is saved on the device and picked up on the next visit |
+| `/transactions` | Wallet history grouped by day, with search (name, amount, reference) and status filters. The API can't search, so both cover only the transactions loaded so far; the screen says how many and offers to load older ones |
+| `/services`, `/services/[slug]` | Service list from the server. Only mobile recharge is built; the others are marked "Soon" and open a "coming soon" page |
 | `/services/recharge?step=…` | `details` → `plans` → `confirm` → `recharge-status`. The 10th digit starts one operator lookup; if it fails, the user stays on `details` |
 | `/search` | Finds services by name or keyword, using the search API and `config/config.json` |
 | `/notifications` | Empty until the backend has a notifications endpoint (M11.3) |
 | `/profile`, `/profile/manage-notifications` | Account details, theme, and notification preferences saved to the server |
+| `/profile/devices` | Signed-in devices. Sign out one of them, or all of them, this one included |
 | `/design-system` | Developer preview of the theme and components. Not in released builds |
 
 ## Where things are
@@ -49,14 +51,15 @@ npm run dev                 # http://localhost:3000
 | `services/` | API calls, one file per backend area |
 | `store/` | Zustand stores for UI and session state |
 | `lib/auth/session.ts` | Where credentials live: access token in memory, refresh token in an httpOnly cookie (web) or Keychain/Keystore via `@aparajita/capacitor-secure-storage` (native). Restore on start, shared refresh, early refresh. See [docs/phase-a-sessions.md](../docs/phase-a-sessions.md) |
-| `lib/` | Helpers: money, API errors, receipts, service search |
+| `lib/` | Helpers: money, dates, API errors, receipts, services |
 | `config/routes.ts` | Every navigable route |
+| `../tests/` | Test setup and the fake network and router. The tests themselves sit next to the code they cover |
 | `theme/` | MUI theme: palette, typography, shape, shadows, and one override file per component |
 | `styles/` | Tailwind tokens (`globals.css`) and CSS modules |
 
 ## Theme
 
-MUI v7 is the design system. The shared components use it. Screens still use Tailwind and CSS modules for layout, and are moving to MUI step by step. All of them share the same colours:
+MUI v7 is the design system. The shared components use it. Tailwind is for layout and spacing. A few screens (login, search, splash) still have a CSS module; don't add new ones. All of them share the same colours:
 
 `theme/palette.ts` → `--mui-palette-*` variables → `--color-*` tokens in `globals.css` → Tailwind classes and CSS modules
 
@@ -71,6 +74,9 @@ MUI v7 is the design system. The shared components use it. Screens still use Tai
 
 **Money**
 - Wallet, transaction and top-up amounts are **paise**: format them with `formatPaise` from `lib/money.ts`. Plan and service-order amounts are **rupees**: use `formatRupees`.
+- After money moved, or may have moved, call `useRefreshWallet()`. A cached list could hide the payment and invite a second one.
+- A payment without a clear answer blocks the next one until the user says they checked. It is saved in `store/recharge-attempt-store.ts` and `store/open-topup-store.ts`.
+- A `failed` top-up can still become `success`: gateways allow a retry inside one order.
 - A transaction's `amount` is always positive. Its `type` (`credit` or `debit`) gives the direction.
 - Show only what the server confirms. A balance that failed to load is an error, never ₹0.00.
 - If a recharge request ends without a clear answer (timeout, 5xx), don't offer a retry: the first one may have gone through. `store/recharge-attempt-store.ts` blocks a new recharge until the user says they've checked. The backend doesn't yet have an idempotency key for this (M11.2).
@@ -87,13 +93,21 @@ MUI v7 is the design system. The shared components use it. Screens still use Tai
 **UI**
 - Every request needs loading, empty and error states: use `SkeletonList`, `EmptyState` and `ErrorState`.
 - Use the shared `Button`, `TextField`, `Chip`, `Switch`, `Typography` and `SectionHeader` from `components/`. They wrap MUI.
+- Lists that load more as you scroll end with `LoadMore`. A page with only one message (coming soon, nothing here) uses `MessagePage`.
+- Ask before something that can't be undone with `openModal(MODAL_TYPES.CONFIRM_ACTION, …)`.
 - Bottom sheets, dialogs and brief messages go through `store/app-store.ts`: `openSheet`, `openModal` and `showSnackbar`. `AppLayout` renders one of each. Closing the demo checkout sheet counts as a cancelled payment.
 - Show payment errors inline, not in a snackbar that disappears.
-- A new service needs an icon in `components/ServiceIcon.tsx`; until then it gets a generic one. The `icon` emoji in the data isn't shown.
+- A new service needs an entry in `config/config.json` (the export builds its page from there), an icon in `components/ServiceIcon.tsx`, and, once its screen is built, its slug in `lib/appServices.ts` and `app/services/factory.tsx`. Services from the server without a page in the app are not shown.
 - No placeholder data and no buttons without an action.
 - Use the colour tokens, never fixed values. For transparency use `color-mix()`; `rgb(var(--color-x))` is invalid CSS.
 - Touch targets are at least 44 px. Icon-only buttons need an `aria-label`.
+- Text must stay readable at 200% size: let rows wrap, never fix a text container's height, and give icon circles a size in px.
+- `AppLayout` provides the page's only `<main>`. Pages use `ContentLayout` or a `div`.
 - The header and bottom bar take their own space. A page fills the area between them (`h-full overflow-y-auto`) and needs no padding to clear them.
+
+**Tests**
+- `mockApi` in `tests/api.ts` fakes only the network, so hooks, stores and error handling are the real ones.
+- Cover every state of a screen that shows or moves money: loading, failed, unknown and double tap.
 
 ## Devices
 

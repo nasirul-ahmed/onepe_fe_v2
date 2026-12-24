@@ -9,7 +9,7 @@ import { ConfirmPlanView, type RechargeFailure } from "./views/ConfirmPlanView";
 import { useRechargeStore } from "@/store/recharge-store";
 import { useRechargeAttemptStore } from "@/store/recharge-attempt-store";
 import React from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useRefreshWallet } from "@/hooks/useWallet";
 import { initiateMobileRecharge } from "@/services/mobileRecharge.service";
 import {
   API_ERROR_CODES,
@@ -46,28 +46,43 @@ function toRechargeFailure(error: unknown): RechargeFailure {
 export default function RechargeModule() {
   const searchParams = useSearchParams();
   const { navigate } = useNavigation();
-  const queryClient = useQueryClient();
+  const refreshWallet = useRefreshWallet();
   const { resetPlan } = useRechargeStore();
 
   const step = searchParams.get("step") || "details";
+  const shownOrderId = searchParams.get("orderId");
 
   const { selectedContact, selectedPlan } = useRechargeStore();
 
   const { attempt, setAttempt } = useRechargeAttemptStore();
   const [failure, setFailure] = React.useState<RechargeFailure | null>(null);
   const isMountedRef = React.useRef(false);
+  /** The order just created, until its status screen is open. */
+  const openingOrderRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      if (!openingOrderRef.current) return;
+      openingOrderRef.current = null;
+      setAttempt("unknown"); // left before the status screen opened
     };
-  }, []);
+  }, [setAttempt]);
 
-  // This component stays mounted between steps, so each visit to "confirm" starts without old messages.
+  // Changing the page takes a moment, and the confirm button is still there meanwhile. So the attempt ends when the
+  // order's status screen is open, not when the server answers.
+  React.useEffect(() => {
+    if (!openingOrderRef.current) return;
+    const hasOpened = step === "recharge-status" && shownOrderId === openingOrderRef.current;
+    openingOrderRef.current = null;
+    setAttempt(hasOpened ? "idle" : "unknown"); // unknown: the user went somewhere else and hasn't seen the order
+  }, [step, shownOrderId, setAttempt]);
+
+  // This component stays mounted between steps, so each step starts without old messages.
   // The attempt is not cleared here: an open or unclear request still blocks a new one.
   React.useEffect(() => {
-    if (step !== "confirm") setFailure(null);
+    setFailure(null);
   }, [step]);
 
   const handleContactSelected = () => {
@@ -98,21 +113,25 @@ export default function RechargeModule() {
       });
 
       // The order holds money straight away, so cached balances and lists are out of date.
-      queryClient.invalidateQueries({ queryKey: ["wallet", "balance"] });
-      queryClient.invalidateQueries({ queryKey: ["transaction-history"] });
+      refreshWallet();
 
       if (!isMountedRef.current) {
         // The user left before the order was confirmed and hasn't seen it, so warn before the next one.
         setAttempt("unknown");
         return;
       }
-      setAttempt("idle");
+      openingOrderRef.current = orderId;
       // Also when they moved to another step: the status of the order that exists comes first.
       navigate(`/services/recharge?step=recharge-status&orderId=${orderId}`);
     } catch (error) {
       const nextFailure = toRechargeFailure(error);
+      if (nextFailure.kind === "unknown") {
+        refreshWallet(); // "Check transactions" must not show a list from before the recharge
+        setAttempt("unknown"); // shows the warning until the user says they have checked
+        return;
+      }
       setFailure(nextFailure);
-      setAttempt(nextFailure.kind === "unknown" ? "unknown" : "idle");
+      setAttempt("idle");
     }
   };
 

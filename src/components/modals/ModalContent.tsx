@@ -2,15 +2,15 @@
 
 import { type ActiveModalState, MODAL_TYPES } from "@/store/app-store";
 import AllServicesModal from "./AllServicesModal";
+import ConfirmModal from "./ConfirmModal";
 
-const ConfirmPaymentModal = () => <div className="p-2">Confirm Payment</div>;
 
 export function ModalContent({ modal }: { modal: NonNullable<ActiveModalState> }) {
   switch (modal.type) {
-    case MODAL_TYPES.CONFIRM_PAYMENT:
-      return <ConfirmPaymentModal />;
+    case MODAL_TYPES.CONFIRM_ACTION:
+      return <ConfirmModal {...modal.props} />;
     case MODAL_TYPES.SHOW_ALL_SERVICES:
-      return <AllServicesModal services={modal.props.services} />;
+      return <AllServicesModal />;
     default:
       return null;
   }

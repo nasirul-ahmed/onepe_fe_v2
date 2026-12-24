@@ -36,7 +36,7 @@ export function useAndroidBackHandler() {
        * 2. Close active modal
        */
       if (appStore.modal) {
-        appStore.closeModal();
+        appStore.dismissModal();
         return;
       }
 

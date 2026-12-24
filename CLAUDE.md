@@ -9,13 +9,12 @@ General rules are in `../CLAUDE.md`. Screens, theme and UI rules are in `README.
 |---|---|
 | Run | `npm run dev` |
 | Typecheck | `npx tsc --noEmit` |
-| Lint | `npx eslint src` |
+| Lint | `npx eslint src` (0 warnings) |
+| Test | `npm test` |
 | Colour contrast | `npm run check:contrast`, after palette changes |
 | Build | `npm run build` into `out/`; stop the dev server first |
 | Update native apps | `npx cap sync`, after a build |
 | Page-change speed | in `../tool`: `npm run nav -- --dir ../onepe_fe_v2/out` |
-
-There is no test suite in the repo yet.
 
 ## Where things are
 
@@ -24,7 +23,8 @@ There is no test suite in the repo yet.
 - `src/components/`: shared UI; reuse it before adding more
 - `src/hooks/`, `src/services/`: React Query hooks and API calls
 - `src/store/`: Zustand stores
-- `src/lib/`: money, API errors, receipts
+- `src/lib/`: money, dates, API errors, services, receipts
+- `tests/`: test setup and fake network; tests sit next to the code
 - `src/theme/`: MUI theme; colours come only from `palette.ts`
 - `src/config/routes.ts`: every route
 

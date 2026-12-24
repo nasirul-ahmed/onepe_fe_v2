@@ -11,12 +11,8 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useNavigation } from "@/hooks/useNavigate";
 import { useSearch } from "@/hooks/useSearch";
 import { AppService } from "@/lib/interfaces/services";
-import {
-  findServiceBySlug,
-  matchServices,
-  resolveSearchItem,
-  type SearchItem,
-} from "@/lib/serviceSearch";
+import { findServiceBySlug, isServiceAvailable } from "@/lib/appServices";
+import { matchServices, resolveSearchItem, type SearchItem } from "@/lib/serviceSearch";
 import styles from "@/styles/pages/search.module.css";
 
 const RECENT_SEARCHES_KEY = "onepe_recent_searches";
@@ -49,6 +45,7 @@ function ServiceRow({ service, onOpen }: ServiceRowProps) {
           <ServiceIcon slug={service.slug} size={20} />
         </span>
         <span className={styles.rowLabel}>{service.name}</span>
+        {!isServiceAvailable(service.slug) && <span className="text-xs text-on-surface-variant">Soon</span>}
         <ChevronRight size={18} className={styles.rowChevron} aria-hidden="true" />
       </button>
     </li>

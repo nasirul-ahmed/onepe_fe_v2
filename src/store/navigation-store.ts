@@ -6,7 +6,6 @@ interface NavigationStore {
   push: (path: string) => void;
   pop: () => string | null;
   clear: () => void;
-  peek: () => string | null; // what's on top without removing
 }
 
 export const useNavigationStore = create<NavigationStore>()(
@@ -32,11 +31,6 @@ export const useNavigationStore = create<NavigationStore>()(
         const previous = history[history.length - 1];
         set({ history: history.slice(0, -1) });
         return previous;
-      },
-
-      peek: () => {
-        const { history } = get();
-        return history[history.length - 1] ?? null;
       },
 
       clear: () => set({ history: [] }),

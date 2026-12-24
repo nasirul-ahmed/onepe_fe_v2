@@ -1,72 +1,28 @@
-import { AppService } from "@/lib/interfaces/services";
-import { Typography } from "../Typography";
-import { ServiceTile } from "../ServicesGrid";
-import ROUTES, { RouteUtils } from "@/config/routes";
-import { MODAL_TYPES, useAppStore } from "@/store/app-store";
+"use client";
+
+import Button from "@/components/Button";
+import ServiceCategories from "@/components/ServiceCategories";
+import { ROUTE_PATHS } from "@/config/routes";
+import { useAppServices } from "@/hooks/useAppServices";
 import { useNavigation } from "@/hooks/useNavigate";
+import { useAppStore } from "@/store/app-store";
 
-export interface ServicesCategory {
-  category: string;
-  items: AppService[];
-}
-
-interface AllServicesModalProps {
-  services?: ServicesCategory[];
-}
-
-const AllServicesModal = (props: AllServicesModalProps) => {
+export default function AllServicesModal() {
   const { navigate } = useNavigation();
-  const { closeModal, isModalOpen } = useAppStore();
+  const closeModal = useAppStore((state) => state.closeModal);
+  const services = useAppServices();
 
-  const services = props?.services || [];
-
-  const handleServiceClick = (slug: string) => {
-    isModalOpen(MODAL_TYPES.SHOW_ALL_SERVICES) && closeModal();
-    const url = RouteUtils.build(ROUTES.SERVICE_ENTITY, {
-      slug: slug,
-    });
-
-    navigate(url);
-  };
-
-  const goToAllServicesPage = () => {
-    isModalOpen(MODAL_TYPES.SHOW_ALL_SERVICES) && closeModal();
-    navigate(ROUTES.SERVICES.path)
+  const goToServicesPage = () => {
+    closeModal();
+    navigate(ROUTE_PATHS.SERVICES);
   };
 
   return (
-    <div className="pt-2">
-      {services.map(({ category, items }) => (
-        <div key={category} className="mb-6">
-          <Typography
-            variant={"small"}
-            weight={"bold"}
-            textColor={"muted"}
-            className="font-semibold uppercase tracking-widest mb-3"
-          >
-            {category}
-          </Typography>
-          <div className="grid grid-cols-4 gap-[0.3rem]">
-            {items.map((service) => (
-              <ServiceTile
-                key={service.slug}
-                service={service}
-                size="sm"
-                onClick={() => handleServiceClick(service.slug)}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
-      <div className="divider w-full"></div>
-      <button
-        onClick={goToAllServicesPage}
-        className="min-h-11 px-4 flex items-center mx-auto text-primary font-medium"
-      >
+    <div className="flex flex-col gap-4 pt-4">
+      <ServiceCategories services={services} onOpen={closeModal} />
+      <Button onClick={goToServicesPage} className="self-center">
         Go to all services page
-      </button>
+      </Button>
     </div>
   );
-};
-
-export default AllServicesModal;
+}

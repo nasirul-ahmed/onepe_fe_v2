@@ -28,7 +28,7 @@ export function useAddContact() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (contact: Partial<Contact>) => addNewContact(contact),
-    onSuccess: (response) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["userPreferences", "userPreference"],
       });
@@ -44,7 +44,7 @@ export function useDeleteContact() {
   return useMutation({
     mutationFn: (phone: string) => deleteContact(phone),
     networkMode: "always", // offline fails at once instead of waiting for a connection
-    onSuccess: (response) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["userPreferences", "userPreference"],
       });

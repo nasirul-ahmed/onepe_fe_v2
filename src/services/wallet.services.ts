@@ -6,9 +6,14 @@ export async function initiateTopup(payload: { amount: number }) {
   return data;
 }
 
+/** Polled, so a stalled request must give way to the next one. */
+const STATUS_TIMEOUT_MS = 10_000;
+
 /** Server-side status of one of the caller's top-ups (M6). The only source of truth for "paid". */
 export async function getTopupStatus(topupId: string) {
-  const { data } = await httpClient.get<TopupStatus>(`/wallet/topup/${encodeURIComponent(topupId)}`);
+  const { data } = await httpClient.get<TopupStatus>(`/wallet/topup/${encodeURIComponent(topupId)}`, {
+    timeout: STATUS_TIMEOUT_MS,
+  });
   return data;
 }
 
@@ -16,6 +21,7 @@ export async function getTopupStatus(topupId: string) {
 export async function getTopupStatusByOrder(gatewayOrderId: string) {
   const { data } = await httpClient.get<TopupStatus>(
     `/wallet/topup/by-order/${encodeURIComponent(gatewayOrderId)}`,
+    { timeout: STATUS_TIMEOUT_MS },
   );
   return data;
 }

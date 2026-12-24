@@ -48,7 +48,7 @@ export default function Header() {
         {pathname === ROUTE_PATHS.HOME ? (
           <h1 className="flex-1 px-2 pt-3 font-rocky text-xs font-bold leading-none">Onepe</h1>
         ) : (
-          <Typography variant="h4" component="h1" noWrap sx={{ flex: 1, px: 1 }}>
+          <Typography variant="h4" component="h1" noWrap sx={{ flex: 1, px: 1, fontSize: "min(1.125rem, 6vw)" }}>
             {RouteUtils.getRouteName(pathname, searchParams)}
           </Typography>
         )}

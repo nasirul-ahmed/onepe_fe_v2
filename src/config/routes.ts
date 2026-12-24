@@ -7,12 +7,10 @@ export interface RouteConfig {
   requiresBackButton?: boolean;
   isBottomTabRoute?: boolean;
   parentRoute?: string;
-  icon?: string;
-  category?: "service" | "profile" | "main" | "transaction";
 }
 
 /**
- * Enterprise Route Registry`
+ * Every page `useNavigation` may open.
  * Only define structural routes here. Specific services are dynamic.
  */
 export const ROUTES: Record<string, RouteConfig> = {
@@ -21,8 +19,6 @@ export const ROUTES: Record<string, RouteConfig> = {
     name: "Home",
     requiresBackButton: false,
     isBottomTabRoute: true,
-    icon: "🏠",
-    category: "main",
   },
   // The "Master" route for all services: /services/mobile-recharge, etc.
   SERVICE_ENTITY: {
@@ -30,29 +26,22 @@ export const ROUTES: Record<string, RouteConfig> = {
     name: "Service",
     requiresBackButton: true,
     parentRoute: "/home",
-    category: "service",
   },
   SERVICES: {
     path: "/services",
     name: "Services",
     isBottomTabRoute: true,
-    icon: "⚡",
-    category: "service",
   },
   TRANSACTIONS: {
     path: "/transactions",
     name: "Transactions",
     isBottomTabRoute: true,
     parentRoute: "/home",
-    icon: "💳",
-    category: "transaction",
   },
   PROFILE: {
     path: "/profile",
     name: "Profile",
     isBottomTabRoute: true,
-    icon: "👤",
-    category: "main",
   },
   SEARCH: {
     path: "/search",
@@ -68,7 +57,7 @@ export const ROUTES: Record<string, RouteConfig> = {
   },
   WALLET_TOPUP: {
     path: "/home/wallet-topup",
-    name: "Wallet Topup",
+    name: "Add Money",
     requiresBackButton: true,
     parentRoute: "/home",
   },
@@ -78,6 +67,12 @@ export const ROUTES: Record<string, RouteConfig> = {
     name: "Language",
     requiresBackButton: true,
     parentRoute: "/login",
+  },
+  MANAGE_DEVICES: {
+    path: "/profile/devices",
+    name: "Manage Devices",
+    requiresBackButton: true,
+    parentRoute: "/profile",
   },
   MANAGE_NOTIFICATIONS: {
     path: "/profile/manage-notifications",

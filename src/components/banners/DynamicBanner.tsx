@@ -1,35 +1,26 @@
-import { Suspense } from "react";
+import type { BaseBanner } from "@/types/banner";
 import { COMPONENT_REGISTRY } from "./registry";
-import { BaseBanner } from "./types";
-import OnepeLiquidLoader from "../OnePeLoader";
+
+/** The component for a banner with its checked props, or null if this version of the app can't show it. */
+function resolveBanner({ component, version, data }: BaseBanner) {
+  const entry = COMPONENT_REGISTRY[`${component}_v${version}`];
+  if (!entry) return null;
+  const parsed = entry.schema.safeParse(data.props);
+  if (!parsed.success) return null;
+
+  return {
+    Component: entry.component,
+    // The button's target can come with the props or as the banner's first event (see CreateBannerDto).
+    props: { ...parsed.data, action: parsed.data.action ?? data.events?.[0]?.action },
+  };
+}
+
+export const canShowBanner = (banner: BaseBanner) => resolveBanner(banner) !== null;
 
 export default function DynamicBanner({ banner }: { banner: BaseBanner }) {
-  const key: string = `${banner.component}_v${banner.version}`;
-  const entry = COMPONENT_REGISTRY[key as keyof typeof COMPONENT_REGISTRY];
+  const resolved = resolveBanner(banner);
+  if (!resolved) return null;
 
-  if (!entry) {
-    console.error("Unknown component:", banner.component);
-    return null;
-  }
-
-  const { component: Component, schema } = entry;
-
-  const parsed = schema.safeParse(banner.data.props);
-
-  if (!parsed.success) {
-    console.error("Invalid props for", banner.component, parsed.error);
-    return null;
-  }
-  // The button's target can come with the props or as the banner's first event (see CreateBannerDto).
-  const props = {
-    ...parsed.data,
-    action: parsed.data.action ?? banner.data.events?.[0]?.action,
-  };
-  return (
-    <div className="">
-      <Suspense fallback={<OnepeLiquidLoader />}>
-        <Component {...props} />
-      </Suspense>
-    </div>
-  );
+  const { Component, props } = resolved;
+  return <Component {...props} />;
 }

@@ -26,7 +26,7 @@ const ContactCard = ({ name, phone, isBusy = false, onClick, onOptions }: Contac
         aria-busy={isBusy}
         className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-2xl p-3 text-left active:bg-surface-variant"
       >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+        <span className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
           <Icon size={20} aria-hidden="true" className={isBusy ? "animate-spin" : undefined} />
         </span>
         <span className="flex min-w-0 flex-col">

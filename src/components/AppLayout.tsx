@@ -12,6 +12,7 @@ import config from "@/config/config.json";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useAndroidBackHandler } from "@/hooks/useAndroindBackHandler";
 import { useNavigation } from "@/hooks/useNavigate";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePreloadPages } from "@/hooks/usePreloadPages";
 import { cn } from "@/lib/utils";
 import styles from "@/styles/components/appLayout.module.css";
@@ -26,6 +27,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
   const { navigate } = useNavigation();
 
   useAndroidBackHandler();
+  usePageTitle();
   usePreloadPages();
 
   React.useEffect(() => {
@@ -47,7 +49,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div className={styles.appLayout}>
       {showBars && <Header />}
-      <div className={cn(styles.page, !showBars && styles.pageWithoutBars)}>{children}</div>
+      <main className={cn(styles.page, !showBars && styles.pageWithoutBars)}>{children}</main>
       {showBars && <Footer />}
       <BottomSheet />
       <ModalContainer />
