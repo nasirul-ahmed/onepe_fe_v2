@@ -6,9 +6,12 @@ const INITIATE_TIMEOUT_MS = 60_000;
 interface RechargePayload {
   mobileNumber: string;
   operatorId: string;
-  circleId?: string;
-  planId?: string;
-  amount: number;
+  circleId: string;
+  planId: string;
+  /** RUPEES. The price the user agreed to. The server charges its own price, and refuses when the two differ. */
+  expectedAmount: number;
+  /** The same for every retry of one recharge, so the server can't start it twice. */
+  clientRequestId: string;
 }
 
 export interface OperatorCircle {
@@ -20,8 +23,9 @@ export interface OperatorCircle {
   type: string;
 }
 
+/** `madeAt` is set when the server already had an order for this request. */
 export async function initiateMobileRecharge(payload: RechargePayload) {
-  const { data } = await httpClient.post<{ orderId: string }>(
+  const { data } = await httpClient.post<{ orderId: string; madeAt?: string }>(
     "/services/mobile-recharge/initiate",
     payload,
     { timeout: INITIATE_TIMEOUT_MS },

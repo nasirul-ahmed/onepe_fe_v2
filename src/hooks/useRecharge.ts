@@ -4,6 +4,7 @@ import { getPlans } from "@/services/plan.service";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 export const queryKeys = {
+  allMobilePlans: ["mobile-plans"],
   mobilePlans: (operatorId: string, circleId: string) => [
     "mobile-plans",
     operatorId,

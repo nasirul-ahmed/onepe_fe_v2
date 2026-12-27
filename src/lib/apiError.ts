@@ -6,6 +6,9 @@ export const API_ERROR_CODES = {
   OTP_EXPIRED: 6006,
   OTP_INVALID: 6007,
   TOO_MANY_OTP_ATTEMPTS: 6008,
+  RECHARGES_UNAVAILABLE: 5004,
+  PLAN_PRICE_CHANGED: 10006,
+  PLAN_UNAVAILABLE: 10007,
 } as const;
 
 export interface ApiError {
@@ -15,18 +18,21 @@ export interface ApiError {
   message?: string;
   /** Sent with a rate-limit 429. */
   retryAfterSeconds?: number;
+  /** RUPEES. Sent when a plan's price is no longer the one the user agreed to. */
+  currentAmount?: number;
 }
 
 export function getApiError(error: unknown): ApiError {
   if (!(error instanceof AxiosError)) return {};
   const body = error.response?.data as 
-    | { code?: number; message?: unknown; retryAfterSeconds?: unknown }
+    | { code?: number; message?: unknown; retryAfterSeconds?: unknown; currentAmount?: unknown }
     | undefined;
   return {
     status: error.response?.status,
     code: typeof body?.code === "number" ? body.code : undefined,
     message: typeof body?.message === "string" ? body.message : undefined,
     retryAfterSeconds: typeof body?.retryAfterSeconds === "number" ? body.retryAfterSeconds : undefined,
+    currentAmount: typeof body?.currentAmount === "number" ? body.currentAmount : undefined,
   };
 }
 

@@ -93,7 +93,36 @@ it("creates one order on a double tap, in rupees", async () => {
   const api = await pay({ [STATUS]: () => topup("success") });
   await screen.findByText("Money added");
   expect(api.count(INITIATE)).toBe(1);
-  expect(api.requests.find(({ key }) => key === INITIATE)?.body).toEqual({ amount: 100 });
+  expect(api.requests.find(({ key }) => key === INITIATE)?.body).toEqual({
+    amount: 100,
+    clientRequestId: expect.any(String),
+  });
+});
+
+/** The ids sent when the first order request ends with `reply` and the user tries again. */
+async function idsOfTwoTries(reply: { status: number } | "offline") {
+  let tries = 0;
+  const api = await pay({
+    [INITIATE]: () => (++tries === 1 ? reply : { body: ORDER }),
+    [STATUS]: () => topup("success"),
+  });
+  await screen.findByText(/You haven't been charged/);
+  await userEvent.click(screen.getByRole("button", { name: /try again/i }));
+  if (api.count(INITIATE) === 1) await userEvent.click(await screen.findByRole("button", { name: "Add ₹100" }));
+  await screen.findByText("Money added");
+  return api.requests
+    .filter(({ key }) => key === INITIATE)
+    .map(({ body }) => (body as { clientRequestId: string }).clientRequestId);
+}
+
+it.each(["offline", { status: 503 }] as const)("retries the same top-up when it had no clear answer: %j", async (reply) => {
+  const [first, second] = await idsOfTwoTries(reply);
+  expect(second).toBe(first);
+});
+
+it("starts a new top-up after the gateway refused the first one", async () => {
+  const [first, second] = await idsOfTwoTries({ status: 502 });
+  expect(second).not.toBe(first);
 });
 
 it("never claims a payment failed when the server can't be reached", async () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import Alert from "@mui/material/Alert";
 import Card from "@mui/material/Card";
 import Button from "@/components/Button";
@@ -15,11 +15,26 @@ import { useRechargeStore } from "@/store/recharge-store";
 import PlanFact from "../components/PlanFact";
 import { RECHARGE_STEPS } from "../steps";
 
-export interface RechargeFailure {
-  /** "unknown" means the server may have accepted the order, so retrying could charge twice. */
-  kind: "insufficient-balance" | "rejected" | "unknown";
-  message: string;
-}
+/**
+ * Why there is no recharge yet.
+ * - unknown: the server may have accepted an earlier, different recharge, so another one could charge twice
+ * - retry-safe: the same, but for the recharge on screen, which can be sent again without paying twice
+ * - price-changed: amounts in RUPEES; the user decides again at the new price
+ * - already-made: the server had this recharge from an earlier, unclear try
+ */
+export type RechargeFailure =
+  | { kind: "insufficient-balance" | "rejected" | "unknown" | "retry-safe" | "plan-unavailable"; message: string }
+  | { kind: "already-made"; message: string; orderId: string }
+  | { kind: "price-changed"; message: string; oldAmount: number; newAmount: number };
+
+/** These ask the user for a decision in the message itself, so the main button would be a second, unclear one. */
+const NEEDS_A_DECISION: RechargeFailure["kind"][] = [
+  "unknown",
+  "retry-safe",
+  "price-changed",
+  "plan-unavailable",
+  "already-made",
+];
 
 interface ConfirmPlanViewProps {
   onProceed: () => void;
@@ -49,6 +64,12 @@ export function ConfirmPlanView({
     navigate(contact ? RECHARGE_STEPS.plans : RECHARGE_STEPS.details, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `navigate` is new on every render
   }, [contact, plan]);
+
+  // On small phones the message starts below the visible part, and the main button may just have been switched off.
+  const failureRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (failure) failureRef.current?.scrollIntoView?.({ block: "end" });
+  }, [failure]);
 
   if (!contact || !plan) return null;
 
@@ -96,8 +117,52 @@ export function ConfirmPlanView({
           </Card>
 
           {failure && (
-            <Alert severity="error">
+            <Alert severity="error" ref={failureRef} className="scroll-mb-4">
               <p>{failure.message}</p>
+              {failure.kind === "price-changed" && (
+                <>
+                  <p className="mt-1 font-semibold tabular-nums">
+                    {`Old price ${formatRupees(failure.oldAmount)}, new price ${formatRupees(failure.newAmount)}`}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" onClick={onProceed}>
+                      {`Recharge for ${formatRupees(failure.newAmount)}`}
+                    </Button>
+                    <Button size="sm" className="underline" onClick={onChangePlan}>
+                      Choose another plan
+                    </Button>
+                  </div>
+                </>
+              )}
+              {failure.kind === "plan-unavailable" && (
+                <Button variant="outline" size="sm" className="mt-3" onClick={onChangePlan}>
+                  Choose another plan
+                </Button>
+              )}
+              {failure.kind === "already-made" && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={onProceed}>
+                    Recharge again
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="underline"
+                    onClick={() => navigate(RECHARGE_STEPS.status(failure.orderId))}
+                  >
+                    View that recharge
+                  </Button>
+                </div>
+              )}
+              {failure.kind === "retry-safe" && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={onProceed}>
+                    Try again
+                  </Button>
+                  <Button size="sm" className="underline" onClick={() => navigate(ROUTE_PATHS.TRANSACTIONS)}>
+                    Check transactions
+                  </Button>
+                </div>
+              )}
               {failure.kind === "insufficient-balance" && (
                 <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate(ROUTE_PATHS.WALLET_TOPUP)}>
                   Add money
@@ -121,7 +186,7 @@ export function ConfirmPlanView({
       <div className="shrink-0 border-t border-outline-variant bg-surface p-4">
         <Button
           onClick={onProceed}
-          disabled={isSubmitting || failure?.kind === "unknown"}
+          disabled={isSubmitting || (!!failure && NEEDS_A_DECISION.includes(failure.kind))}
           aria-busy={isSubmitting}
           variant="primary"
           size="lg"

@@ -79,7 +79,9 @@ MUI v7 is the design system. The shared components use it. Tailwind is for layou
 - A `failed` top-up can still become `success`: gateways allow a retry inside one order.
 - A transaction's `amount` is always positive. Its `type` (`credit` or `debit`) gives the direction.
 - Show only what the server confirms. A balance that failed to load is an error, never ₹0.00.
-- If a recharge request ends without a clear answer (timeout, 5xx), don't offer a retry: the first one may have gone through. `store/recharge-attempt-store.ts` blocks a new recharge until the user says they've checked. The backend doesn't yet have an idempotency key for this (M11.2).
+- Every recharge and top-up sends a `clientRequestId`, and the server answers a repeat with the first order. Get it from `requestIdFor()` in `store/recharge-attempt-store.ts` (recharges) and reuse it on every retry; a new id for the same payment could charge twice.
+- A recharge sends the price the user saw. If it changed, the confirm step shows both prices and the user decides again.
+- After an unclear recharge the same one can be tried again. A different one is blocked until the user says they've checked.
 
 **Navigation**
 - Use `useNavigation()`. It ignores paths that aren't in `config/routes.ts`, so add new routes there first.

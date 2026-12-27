@@ -1,7 +1,7 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import httpClient from "@/lib/clients/httpClient";
 
-interface Reply {
+export interface Reply {
   status?: number;
   body?: unknown;
 }

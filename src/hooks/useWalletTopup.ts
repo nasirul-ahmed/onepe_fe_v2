@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import httpClient from "@/lib/clients/httpClient";
-import { getApiError, getGeneralErrorMessage } from "@/lib/apiError";
+import { type ApiError, getApiError, getGeneralErrorMessage } from "@/lib/apiError";
 import type { DemoOutcome, TopupStatus } from "@/lib/interfaces/common.interface";
+import { createRequestId } from "@/lib/requestId";
 import { triggerCashfreePayment } from "@/lib/payments-gateway/cashfree";
 import { loadRazorpay, triggerRazorpayPayment } from "@/lib/payments-gateway/razorpay";
 import { completeDemoPayment, getTopupStatus, getTopupStatusByOrder } from "@/services/wallet.services";
@@ -57,6 +58,10 @@ const BACKGROUND_CHECK_INTERVAL_MS = 10_000;
 const BACKGROUND_CHECK_MS = 5 * 60_000;
 
 const NOT_FOUND = 404;
+const BAD_GATEWAY = 502;
+
+/** The server answered that this top-up will never be paid. Without a clear answer it may still be open there. */
+const isRefusedForGood = ({ status }: ApiError) => status === BAD_GATEWAY || (status !== undefined && status < 500);
 
 const fetchStatus = (reference: TopupReference) =>
   reference.topupId
@@ -150,6 +155,8 @@ export function useWalletTopup() {
   const checkUntilRef = useRef(0);
   // A ref, not `phase`: two quick taps both see the old state value before a re-render.
   const inFlightRef = useRef(false);
+  /** The top-up asked for whose checkout hasn't opened. A retry sends the same id and gets the same order back. */
+  const unopenedRef = useRef<{ clientRequestId: string; amountRupees: number } | null>(null);
 
   // Polling stops when the screen goes away. The open top-up is picked up again on the next visit.
   useEffect(() => {
@@ -250,16 +257,23 @@ export function useWalletTopup() {
   };
 
   const createOrder = async (amountRupees: number): Promise<TopupOrderResponse | { reason: string }> => {
+    if (unopenedRef.current?.amountRupees !== amountRupees) {
+      unopenedRef.current = { clientRequestId: createRequestId(), amountRupees };
+    }
     try {
       const { data } = await httpClient.post<TopupOrderResponse>("/wallet/topup-initiate", {
         amount: amountRupees,
+        clientRequestId: unopenedRef.current.clientRequestId,
       });
       if (data.gateway === "razorpay" && !(await loadRazorpay())) {
         return { reason: "The payment page didn't load. Check your connection and try again." };
       }
+      unopenedRef.current = null;
       return data;
     } catch (error) {
-      return { reason: getGeneralErrorMessage(getApiError(error)) ?? "We couldn't start this payment. Try again." };
+      const apiError = getApiError(error);
+      if (isRefusedForGood(apiError)) unopenedRef.current = null;
+      return { reason: getGeneralErrorMessage(apiError) ?? "We couldn't start this payment. Try again." };
     }
   };
 
