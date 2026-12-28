@@ -19,11 +19,11 @@ General rules are in `../CLAUDE.md`. Screens, theme and UI rules are in `README.
 ## Where things are
 
 - `src/app/`: routes, kept thin
-- `src/modules/recharge/`: recharge flow
+- `src/modules/`: `recharge`, `bills`, `orders` (shared by both), `rewards`
 - `src/components/`: shared UI; reuse it before adding more
 - `src/hooks/`, `src/services/`: React Query hooks and API calls
 - `src/store/`: Zustand stores
-- `src/lib/`: money, dates, API errors, services, receipts
+- `src/lib/`: money, dates, API errors, services, links, receipts
 - `tests/`: test setup and fake network; tests sit next to the code
 - `src/theme/`: MUI theme; colours come only from `palette.ts`
 - `src/config/routes.ts`: every route
@@ -31,7 +31,8 @@ General rules are in `../CLAUDE.md`. Screens, theme and UI rules are in `README.
 ## Must know
 
 - **Static export:** no server code, API routes or middleware.
-- **Units:** wallet, transactions and top-ups are paise (`formatPaise`). Plans and orders are rupees.
+- **Units:** wallet, transactions, top-ups and rewards are paise (`formatPaise`). Plans, bills and orders are rupees.
+- **Services:** the server decides what is shown (`useAppServices`). Never hard-code the list.
 - **Payments:** show only what the server confirms. If a recharge result is unclear, don't offer a retry.
 - **Navigation:** use `useNavigation()`, and add new routes to `config/routes.ts` first.
 - **Speed:** no entrance animations on pages. Add often-opened pages to `usePreloadPages`. Judge speed on a build, not the dev server.

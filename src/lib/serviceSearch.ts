@@ -1,5 +1,5 @@
-import { APP_SERVICES, findServiceBySlug } from "@/lib/appServices";
-import { AppService } from "@/lib/interfaces/services";
+import { findService } from "@/lib/appServices";
+import type { AppService } from "@/lib/interfaces/services";
 
 /** One row of GET /search. */
 export interface SearchItem {
@@ -12,27 +12,23 @@ export interface SearchItem {
   route: string;
 }
 
-/** Search routes that name a service differently from its slug in the app. */
+/** Search routes that name a service differently from its slug. */
 const SLUG_ALIASES: Record<string, string> = { mobile: "recharge" };
 
 /** Services whose name or keywords contain the text. */
-export function matchServices(query: string): AppService[] {
+export function matchServices(services: AppService[], query: string): AppService[] {
   const text = query.trim().toLowerCase();
   if (!text) return [];
-  return APP_SERVICES.filter((service) =>
+  return services.filter((service) =>
     [service.name, ...(service.keywords ?? [])].some((term) => term.toLowerCase().includes(text)),
   );
 }
 
-/**
- * Finds the app service behind a search result. Search routes ("/bill/gas", "/recharge/mobile") are not
- * app routes, so match on the configured route, then the last path segment, then the title.
- */
-export function resolveSearchItem(item: SearchItem): AppService | undefined {
+/** The service behind a search result, by the end of its route ("/bill/gas") or its title. None if it is switched off. */
+export function resolveSearchItem(services: AppService[], item: SearchItem): AppService | undefined {
   const lastSegment = item.route?.split("/").filter(Boolean).pop() ?? "";
   return (
-    APP_SERVICES.find((service) => service.route === item.route) ??
-    findServiceBySlug(SLUG_ALIASES[lastSegment] ?? lastSegment) ??
-    APP_SERVICES.find((service) => service.name.toLowerCase() === item.title.toLowerCase())
+    findService(services, SLUG_ALIASES[lastSegment] ?? lastSegment) ??
+    services.find((service) => service.name.toLowerCase() === item.title.toLowerCase())
   );
 }

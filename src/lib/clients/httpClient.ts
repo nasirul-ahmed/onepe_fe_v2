@@ -6,6 +6,7 @@ import {
   refreshSession,
   SessionEndedError,
 } from "@/lib/auth/session";
+import { loginPath } from "@/lib/links";
 import { useAuthStore } from "@/store/auth-store";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -38,7 +39,7 @@ function endSession() {
   sessionRejected = true;
   useAuthStore.getState().setAuthenticated(false);
   if (typeof window !== "undefined" && !config.publicRoutes.includes(window.location.pathname)) {
-    window.location.href = "/login";
+    window.location.href = loginPath(window.location.pathname + window.location.search);
   }
 }
 

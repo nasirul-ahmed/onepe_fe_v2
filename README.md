@@ -32,9 +32,12 @@ npm run dev                 # http://localhost:3000
 | `/home` | Wallet balance (and money on hold), services, live banners, the 5 latest transactions. Signed-out visitors see the services and a login button |
 | `/home/wallet-topup` | Add money (₹1–₹50,000) and top-up history. After any checkout, `hooks/useWalletTopup.ts` asks the server for the result and keeps checking an undecided one for a few minutes. An open top-up is saved on the device and picked up on the next visit |
 | `/transactions` | Wallet history grouped by day, with search (name, amount, reference) and status filters. The API can't search, so both cover only the transactions loaded so far; the screen says how many and offers to load older ones |
-| `/services`, `/services/[slug]` | Service list from the server. Only mobile recharge is built; the others are marked "Soon" and open a "coming soon" page |
+| `/services`, `/services/[slug]` | Services from the server, managed in the CMS. A hidden one says it isn't available. `/services/open?service=<slug>` opens services added after this build |
+| `/services/<bill service>?step=…` | Company → customer details → `confirm` → status. The bill is kept in memory only, so a reload starts again |
+| `/rewards` | Scratch cards and what the user won. The prize arrives from the server when the card is scratched |
+| `/invite` | Invite code, link and friends who joined. With `?code=…` it is the page a guest lands on |
 | `/services/recharge?step=…` | `details` → `plans` → `confirm` → `recharge-status`. The 10th digit starts one operator lookup; if it fails, the user stays on `details` |
-| `/search` | Finds services by name or keyword, using the search API and `config/config.json` |
+| `/search` | Finds services by name or keyword, using the search API and the server's service list |
 | `/notifications` | Empty until the backend has a notifications endpoint (M11.3) |
 | `/profile`, `/profile/manage-notifications` | Account details, theme, and notification preferences saved to the server |
 | `/profile/devices` | Signed-in devices. Sign out one of them, or all of them, this one included |
@@ -46,6 +49,9 @@ npm run dev                 # http://localhost:3000
 |---|---|
 | `app/` | Routes. Pages stay thin and render a view |
 | `modules/recharge/` | Recharge flow: views, components, plan filtering |
+| `modules/bills/` | One flow for every bill service |
+| `modules/orders/` | What recharges and bills share: the payment guard, failure messages and the status page |
+| `modules/rewards/` | Scratch cards and invites |
 | `components/` | Shared UI |
 | `hooks/` | React Query hooks, navigation, device hooks |
 | `services/` | API calls, one file per backend area |
@@ -100,7 +106,8 @@ MUI v7 is the design system. The shared components use it. Tailwind is for layou
 - Change pages with `useNavigation()` only. Redirects and finished steps need `navigate(to, { replace: true })`, or Back goes in circles. Opening a page that is already behind the current one goes back to it.
 - Bottom sheets, dialogs and brief messages go through `store/app-store.ts`: `openSheet`, `openModal` and `showSnackbar`. `AppLayout` renders one of each. Closing the demo checkout sheet counts as a cancelled payment.
 - Show payment errors inline, not in a snackbar that disappears.
-- A new service needs an entry in `config/config.json` (the export builds its page from there), an icon in `components/ServiceIcon.tsx`, and, once its screen is built, its slug in `lib/appServices.ts` and `app/services/factory.tsx`. Services from the server without a page in the app are not shown.
+- Services are added in the CMS, not here. A new *kind* of screen needs its name in `lib/appServices.ts` and its component in `app/services/factory.tsx`; a new icon goes in `components/ServiceIcon.tsx` and in the CMS list (`onepe_admin/src/lib/services.ts`).
+- Turn an incoming link into a page with `toAppPath` (`lib/links.ts`) only. It keeps links inside the app, and a link must never start a payment.
 - No placeholder data and no buttons without an action.
 - Use the colour tokens, never fixed values. For transparency use `color-mix()`; `rgb(var(--color-x))` is invalid CSS.
 - Touch targets are at least 44 px. Icon-only buttons need an `aria-label`.

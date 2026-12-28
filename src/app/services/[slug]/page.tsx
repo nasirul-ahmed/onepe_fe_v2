@@ -1,18 +1,15 @@
-import { APP_SERVICES } from "@/lib/appServices";
-import { getServiceModule } from "../factory";
+import { OPEN_SERVICE, SERVICE_PAGES } from "@/lib/appServices";
+import ServiceView from "../ServiceView";
 
-/** The static export builds one page per service listed in config.json. */
+/** A static export needs every address in advance. "open" serves the services added in the CMS after this release. */
 export function generateStaticParams() {
-  return APP_SERVICES.map(({ slug }) => ({ slug }));
+  return [...SERVICE_PAGES, OPEN_SERVICE].map((slug) => ({ slug }));
 }
 
-export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const ServiceModule = getServiceModule(slug);
-
+export default function ServicePage() {
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      <ServiceModule slug={slug} />
+      <ServiceView />
     </div>
   );
 }

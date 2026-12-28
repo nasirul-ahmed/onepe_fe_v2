@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Capacitor } from "@capacitor/core";
+import { useCurrentUrl } from "@/hooks/useNavigate";
+import { loginPath, pageAfterLogin } from "@/lib/links";
 import { useAuthStore } from "@/store/auth-store";
 import {
   accessTokenExpiringSoon,
@@ -20,6 +22,7 @@ import configuration from "@/config/config.json";
 export default function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { isAuthenticated, isInitialized, setAuthenticated, setInitialized } = useAuthStore();
 
   // 1. Cold start: restore from the refresh cookie (web) or secure storage (native), showing the loader meanwhile.
@@ -60,16 +63,21 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [isAuthenticated, setAuthenticated]);
 
-  // 3. Route guard.
+  // 3. Route guard. A page opened while signed out, for example from a link, is opened after login.
   const isPublicRoute = configuration.publicRoutes.includes(pathname);
+  const currentUrl = useCurrentUrl();
+  const afterLogin = pageAfterLogin(searchParams);
+  const wasSignedInRef = useRef(false);
   useEffect(() => {
     if (!isInitialized) return;
     if (!isAuthenticated && !isPublicRoute) {
-      router.replace("/login");
+      // After signing out, the next person starts at Home.
+      router.replace(loginPath(wasSignedInRef.current ? undefined : currentUrl));
     } else if (isAuthenticated && pathname === "/login") {
-      router.replace("/home");
+      router.replace(afterLogin);
     }
-  }, [isAuthenticated, isInitialized, isPublicRoute, pathname, router]);
+    wasSignedInRef.current = isAuthenticated;
+  }, [isAuthenticated, isInitialized, isPublicRoute, pathname, currentUrl, afterLogin, router]);
 
   // The loader (not the login screen) while restoring, and instead of flashing a private page before the redirect.
   if (!isInitialized || (!isAuthenticated && !isPublicRoute)) {

@@ -6,13 +6,14 @@ import Button from "@/components/Button";
 import ContentLayout from "@/components/ContentLayout";
 import SectionHeader from "@/components/SectionHeader";
 import ServicesGrid from "@/components/ServicesGrid";
+import ServicesState from "@/components/ServicesState";
 import Wallet from "@/components/Wallet";
 import { ROUTE_PATHS } from "@/config/routes";
-import { useAppServices } from "@/hooks/useAppServices";
 import { useNavigation } from "@/hooks/useNavigate";
 import { MODAL_TYPES, useAppStore } from "@/store/app-store";
 import { useAuthStore } from "@/store/auth-store";
 import RecentTransactions from "./RecentTransactions";
+import RewardsStrip from "./RewardsStrip";
 
 const SERVICES_SHOWN = 8;
 
@@ -20,7 +21,6 @@ export default function HomeView() {
   const { navigate } = useNavigation();
   const openModal = useAppStore((state) => state.openModal);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const services = useAppServices();
 
   return (
     <ContentLayout>
@@ -41,10 +41,16 @@ export default function HomeView() {
               </Button>
             }
           />
-          <Card className="p-2">
-            <ServicesGrid services={services.slice(0, SERVICES_SHOWN)} />
-          </Card>
+          <ServicesState>
+            {(services) => (
+              <Card className="p-2">
+                <ServicesGrid services={services.slice(0, SERVICES_SHOWN)} />
+              </Card>
+            )}
+          </ServicesState>
         </section>
+
+        {isAuthenticated && <RewardsStrip />}
 
         <BannerCarousel />
 

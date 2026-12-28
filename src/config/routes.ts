@@ -1,5 +1,4 @@
 import { match, compile } from "path-to-regexp";
-import config from "./config.json";
 
 export interface RouteConfig {
   path: string;
@@ -20,7 +19,7 @@ export const ROUTES: Record<string, RouteConfig> = {
     requiresBackButton: false,
     isBottomTabRoute: true,
   },
-  // The "Master" route for all services: /services/mobile-recharge, etc.
+  /** Every service, see `servicePath` in `lib/appServices.ts`. Its title comes from the server. */
   SERVICE_ENTITY: {
     path: "/services/:slug",
     name: "Service",
@@ -58,6 +57,18 @@ export const ROUTES: Record<string, RouteConfig> = {
   WALLET_TOPUP: {
     path: "/home/wallet-topup",
     name: "Add Money",
+    requiresBackButton: true,
+    parentRoute: "/home",
+  },
+  REWARDS: {
+    path: "/rewards",
+    name: "Rewards",
+    requiresBackButton: true,
+    parentRoute: "/home",
+  },
+  INVITE: {
+    path: "/invite",
+    name: "Invite Friends",
     requiresBackButton: true,
     parentRoute: "/home",
   },
@@ -138,26 +149,6 @@ export class RouteUtils {
   static getParentPath(path: string): string {
     const resolved = this.resolve(path);
     return resolved?.config.parentRoute ?? "/home";
-  }
-
-  static getRouteName(path: string, searchParams?: URLSearchParams): string {
-    const resolved = this.resolve(path);
-
-    if (resolved?.config.path === "/services/:slug") {
-      const step = searchParams?.get("step");
-      const slug = resolved.params.slug;
-
-      if (slug === "recharge") {
-        if (step === "plans") return "Select Plan";
-        if (step === "confirm") return "Confirm Payment";
-        if (step === "recharge-status") return "Recharge Status";
-      }
-
-      const service = config.appServices.find((item) => item.slug === slug);
-      if (service) return service.name;
-    }
-
-    return resolved?.config.name || "OnePe";
   }
 
   static isBottomTab(path: string): boolean {

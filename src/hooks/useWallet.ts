@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getBalance, getTransactions, getWalletTopuopHistory } from "@/services/wallet.services";
 import type { WalletBalance, WalletTopup } from "@/lib/interfaces/common.interface";
@@ -8,11 +9,11 @@ import { useAuthStore } from "@/store/auth-store";
 /** Marks everything that shows wallet money as out of date. Call it after money moved, or may have moved. */
 export function useRefreshWallet() {
   const queryClient = useQueryClient();
-  return () => {
+  return useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ["wallet", "balance"] });
     queryClient.invalidateQueries({ queryKey: ["wallet-topups"] });
     queryClient.invalidateQueries({ queryKey: ["transaction-history"] });
-  };
+  }, [queryClient]);
 }
 
 export function useWalletBalance() {

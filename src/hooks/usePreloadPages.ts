@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ROUTE_PATHS } from "@/config/routes";
 
-/** Pages one tap away from the tabs. Mobile recharge is the only service with a finished page. */
+/** Pages one tap away from the tabs. */
 const PAGES = [
   ROUTE_PATHS.HOME,
   ROUTE_PATHS.TRANSACTIONS,
@@ -11,7 +11,10 @@ const PAGES = [
   ROUTE_PATHS.WALLET_TOPUP,
   ROUTE_PATHS.SEARCH,
   ROUTE_PATHS.NOTIFICATIONS,
+  ROUTE_PATHS.REWARDS,
+  ROUTE_PATHS.INVITE,
   "/services/recharge",
+  "/services/electricity",
 ];
 
 /** Lets the current page finish its own loading first. */

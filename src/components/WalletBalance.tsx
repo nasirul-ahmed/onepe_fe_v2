@@ -38,7 +38,7 @@ export default function WalletBalance() {
     if (isPaused) return data ? "You're offline. This is your last known balance." : "You're offline.";
     if (isFetching && data) return "Updating...";
     if (isError) return data ? "Couldn't refresh. This is your last known balance." : "Couldn't load your balance.";
-    if (heldBalance > 0) return `${formatPaise(heldBalance)} more is on hold for recharges in progress.`;
+    if (heldBalance > 0) return `${formatPaise(heldBalance)} more is on hold for payments in progress.`;
     return null;
   };
 

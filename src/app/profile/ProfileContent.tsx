@@ -6,7 +6,7 @@ import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import { Bell, ChevronRight, LogOut, MonitorSmartphone, Moon, Sun } from "lucide-react";
+import { Bell, ChevronRight, Gift, LogOut, MonitorSmartphone, Moon, Sun, UserPlus } from "lucide-react";
 import Button from "@/components/Button";
 import ContentLayout from "@/components/ContentLayout";
 import SectionHeader from "@/components/SectionHeader";
@@ -17,8 +17,10 @@ import { useNavigation } from "@/hooks/useNavigate";
 import { useTheme } from "@/hooks/useTheme";
 import AccountCard from "./AccountCard";
 
-/** Only destinations that exist. Security, Offers and Refer & Earn return when their screens are built. */
+/** Only destinations that exist. Security returns when its screen is built. */
 const ACCOUNT_LINKS = [
+  { icon: Gift, label: "Rewards", path: ROUTE_PATHS.REWARDS },
+  { icon: UserPlus, label: "Invite friends", path: ROUTE_PATHS.INVITE },
   { icon: MonitorSmartphone, label: "Manage devices", path: ROUTE_PATHS.MANAGE_DEVICES },
   { icon: Bell, label: "Manage notifications", path: ROUTE_PATHS.MANAGE_NOTIFICATIONS },
 ];

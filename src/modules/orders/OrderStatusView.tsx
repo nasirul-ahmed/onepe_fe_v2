@@ -10,11 +10,12 @@ import {
   Loader2,
   type LucideIcon,
   Phone,
+  Receipt,
   Share2,
+  UserRound,
   XCircle,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
 import Button from "@/components/Button";
 import ErrorState from "@/components/ErrorState";
 import ResultIcon, { type ResultTone } from "@/components/ResultIcon";
@@ -22,10 +23,11 @@ import { Typography } from "@/components/Typography";
 import { canShareReceipt, RECEIPT_EXCLUDE, renderReceipt, shareReceipt } from "@/lib/receipt";
 import { formatRupees } from "@/lib/money";
 import { cleanPhoneNumber, formatMobile } from "@/lib/utils";
+import RewardPrompt from "@/modules/rewards/RewardPrompt";
 import { getServiceOrderStatus } from "@/services/serviceOrder.service";
-import { useRechargeStore } from "@/store/recharge-store";
 
-interface RechargeStatusViewProps {
+interface OrderStatusViewProps {
+  orderId: string | null;
   onDone: () => void;
   onRetry?: () => void;
 }
@@ -36,17 +38,20 @@ const POLLING_TIMEOUT_MS = 5 * 60 * 1000;
 interface StatusDisplay {
   icon: LucideIcon;
   tone: ResultTone;
+  /** Follows "Recharge" or "Payment". */
   title: string;
-  /** `amount` is the formatted recharge amount. */
-  subtitle: (amount: string) => string;
+  /** `amount` is formatted; `receiver` is "the operator" or the company's name. */
+  subtitle: (amount: string, receiver: string) => string;
 }
 
 const IN_PROGRESS: StatusDisplay = {
   icon: Loader2,
   tone: "progress",
-  title: "Recharge in Progress",
+  title: "in Progress",
   subtitle: (amount) => `This usually takes a few seconds. ${amount} is on hold in your wallet until it's done.`,
 };
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Keyed by the backend's ServiceOrderStatus, lower-cased. */
 const STATUS_DISPLAY: Record<string, StatusDisplay> = {
@@ -55,20 +60,20 @@ const STATUS_DISPLAY: Record<string, StatusDisplay> = {
   pending: {
     icon: AlertCircle,
     tone: "warning",
-    title: "Recharge Pending",
-    subtitle: (amount) =>
-      `The operator hasn't confirmed yet. ${amount} stays on hold until they do, so don't recharge again. You can leave this page.`,
+    title: "Pending",
+    subtitle: (amount, receiver) =>
+      `${capitalize(receiver)} hasn't confirmed yet. ${amount} stays on hold until they do, so don't pay again. You can leave this page.`,
   },
   success: {
     icon: CheckCircle2,
     tone: "success",
-    title: "Recharge Successful",
-    subtitle: () => "The operator confirmed this recharge.",
+    title: "Successful",
+    subtitle: (_, receiver) => `${capitalize(receiver)} confirmed it.`,
   },
   failed: {
     icon: XCircle,
     tone: "error",
-    title: "Recharge Failed",
+    title: "Failed",
     subtitle: () => "No money was taken. The held amount is back in your wallet.",
   },
 };
@@ -137,27 +142,22 @@ function useOrderStatus(orderId: string | null) {
   };
 }
 
-export function RechargeStatusView({ onDone, onRetry }: RechargeStatusViewProps) {
+/** What became of one recharge or bill payment. Only the server's answer is shown. */
+export default function OrderStatusView({ orderId, onDone, onRetry }: OrderStatusViewProps) {
   const receiptRef = React.useRef<HTMLDivElement>(null);
-  const orderId = useSearchParams().get("orderId");
-  const resetRecharge = useRechargeStore((s) => s.reset);
   const [receiptError, setReceiptError] = React.useState<string | null>(null);
 
   const { order, isLoading, isFetching, hasTimedOut, isStale, checkAgain } = useOrderStatus(orderId);
 
-  React.useEffect(() => {
-    resetRecharge();
-  }, [resetRecharge]);
-
   if (!orderId) {
-    return <ErrorState message="This recharge link is not valid." />;
+    return <ErrorState message="This link is not valid." />;
   }
 
   if (isLoading) {
     return (
       <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3">
         <Loader2 className="animate-spin text-primary" size={30} aria-hidden="true" />
-        <p className="text-sm text-on-surface-variant">Checking your recharge...</p>
+        <p className="text-sm text-on-surface-variant">Checking your payment...</p>
       </div>
     );
   }
@@ -165,7 +165,7 @@ export function RechargeStatusView({ onDone, onRetry }: RechargeStatusViewProps)
   if (!order) {
     return (
       <ErrorState
-        message="Couldn't load this recharge. This doesn't mean it failed."
+        message="Couldn't load this payment. This doesn't mean it failed."
         onRetry={checkAgain}
         isRetrying={isFetching}
       />
@@ -175,6 +175,9 @@ export function RechargeStatusView({ onDone, onRetry }: RechargeStatusViewProps)
   const status = order.status.toLowerCase();
   const amount = formatRupees(Number(order.amount));
   const { icon, tone, title, subtitle } = STATUS_DISPLAY[status] ?? IN_PROGRESS;
+  const isBill = !!order.billerName;
+  const noun = isBill ? "Payment" : "Recharge";
+  const receiver = order.billerName ?? "the operator";
   const fileName = `receipt-${orderId}.png`;
 
   const handleDownload = async () => {
@@ -211,21 +214,33 @@ export function RechargeStatusView({ onDone, onRetry }: RechargeStatusViewProps)
         >
           <ResultIcon icon={icon} tone={tone} />
           <Typography as="h2" variant="h3">
-            {title}
+            {`${noun} ${title}`}
           </Typography>
           <Typography variant="amount">{amount}</Typography>
           <Typography variant="muted" className="max-w-sm">
-            {subtitle(amount)}
+            {subtitle(amount, receiver)}
           </Typography>
         </div>
 
         <div className="p-4">
           <div className="rounded-3xl border border-outline-variant bg-surface p-5 shadow-elevation-1">
             <h3 className="mb-4 text-xs font-bold tracking-wider uppercase text-on-surface-variant">
-              Recharge Details
+              {`${noun} Details`}
             </h3>
             <dl className="space-y-4">
-              <DetailRow icon={Phone} label="Mobile Number" value={formatMobile(cleanPhoneNumber(order.targetIdentifier))} />
+              {isBill ? (
+                <>
+                  <DetailRow icon={Receipt} label="Paid to" value={receiver} />
+                  <DetailRow icon={UserRound} label="Customer" value={order.customerName ?? order.targetIdentifier} />
+                  {order.customerName && <DetailRow icon={Hash} label="Number" value={order.targetIdentifier} />}
+                </>
+              ) : (
+                <DetailRow
+                  icon={Phone}
+                  label="Mobile Number"
+                  value={formatMobile(cleanPhoneNumber(order.targetIdentifier))}
+                />
+              )}
               <DetailRow
                 icon={Calendar}
                 label="Date & Time"
@@ -248,13 +263,14 @@ export function RechargeStatusView({ onDone, onRetry }: RechargeStatusViewProps)
         )}
         {hasTimedOut && (
           <div className="flex flex-col items-center gap-3 text-center text-sm text-on-surface-variant">
-            <p>This is taking longer than usual. Your recharge may still go through.</p>
+            <p>This is taking longer than usual. It may still go through.</p>
             <Button variant="outline" size="lg" onClick={checkAgain} disabled={isFetching}>
               Check again
             </Button>
           </div>
         )}
 
+        {status === "success" && <RewardPrompt />}
         {status === "success" && (
           <div className="flex gap-3">
             {canShareReceipt() && (
@@ -275,7 +291,7 @@ export function RechargeStatusView({ onDone, onRetry }: RechargeStatusViewProps)
 
         {status === "failed" && onRetry && (
           <Button variant="outline" size="lg" fullWidth onClick={onRetry}>
-            Start a new recharge
+            {isBill ? "Try again" : "Start a new recharge"}
           </Button>
         )}
         <Button variant="primary" size="lg" fullWidth onClick={onDone}>

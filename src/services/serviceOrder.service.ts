@@ -5,6 +5,11 @@ export interface ServiceOrder {
   status: string;
   serviceType: string;
   targetIdentifier: string;
+  /** Bills only: who was paid, for whom, and with which service. */
+  billerName?: string;
+  customerName?: string;
+  serviceSlug?: string;
+  /** RUPEES. */
   amount: number;
   providerReferenceId?: string;
   failureReason?: string;

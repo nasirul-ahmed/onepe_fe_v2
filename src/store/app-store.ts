@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { RewardCard } from "@/services/rewards.service";
 
 export const SHEET_TYPES = {
   PLANS_FILTERS: "plans-filters",
@@ -10,6 +11,7 @@ export const SHEET_TYPES = {
 export const MODAL_TYPES = {
   CONFIRM_ACTION: "confirm-action",
   SHOW_ALL_SERVICES: "show-all-service",
+  SCRATCH_CARD: "scratch-card",
 } as const;
 
 export type SheetType = (typeof SHEET_TYPES)[keyof typeof SHEET_TYPES];
@@ -30,6 +32,7 @@ export type ModalPayloadMap = {
     errorMessage: string;
   };
   [MODAL_TYPES.SHOW_ALL_SERVICES]: BaseModalConfig;
+  [MODAL_TYPES.SCRATCH_CARD]: BaseModalConfig & { card: RewardCard };
 };
 
 export type ActiveModalState =

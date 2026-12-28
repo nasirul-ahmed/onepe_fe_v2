@@ -1,40 +1,67 @@
 import {
+  Banknote,
+  Building2,
+  Bus,
   Car,
   CreditCard,
   Droplets,
   Flame,
+  Gift,
   GraduationCap,
   HandCoins,
+  HeartPulse,
   House,
+  Landmark,
   LayoutGrid,
   Lightbulb,
   type LucideIcon,
+  Phone,
+  Plane,
+  Receipt,
+  Router,
   ShieldCheck,
+  ShoppingBag,
   Smartphone,
+  Ticket,
+  TrainFront,
   Tv,
 } from "lucide-react";
 
-const ICONS_BY_SLUG: Record<string, LucideIcon> = {
-  recharge: Smartphone,
-  dth: Tv,
-  electricity: Lightbulb,
-  water: Droplets,
-  gas: Flame,
-  rent: House,
-  fastag: Car,
-  insurance: ShieldCheck,
+/** The names staff can choose in the CMS. Keep in step with SERVICE_ICONS in `onepe_admin/src/lib/services.ts`. */
+const ICONS: Record<string, LucideIcon> = {
+  smartphone: Smartphone,
+  tv: Tv,
+  lightbulb: Lightbulb,
+  droplets: Droplets,
+  flame: Flame,
+  car: Car,
   "credit-card": CreditCard,
-  "loan-emi": HandCoins,
-  "education-fees": GraduationCap,
+  shield: ShieldCheck,
+  "graduation-cap": GraduationCap,
+  house: House,
+  "hand-coins": HandCoins,
+  router: Router,
+  phone: Phone,
+  receipt: Receipt,
+  banknote: Banknote,
+  landmark: Landmark,
+  building: Building2,
+  "heart-pulse": HeartPulse,
+  bus: Bus,
+  train: TrainFront,
+  plane: Plane,
+  ticket: Ticket,
+  "shopping-bag": ShoppingBag,
+  gift: Gift,
 };
 
 interface ServiceIconProps {
-  slug: string;
+  name?: string | null;
   size?: number;
 }
 
-/** A service the app has no icon for yet, such as one just added on the server, gets a generic one. */
-export default function ServiceIcon({ slug, size = 24 }: ServiceIconProps) {
-  const Icon = ICONS_BY_SLUG[slug] ?? LayoutGrid;
+/** An icon this release doesn't have yet gets a generic one. */
+export default function ServiceIcon({ name, size = 24 }: ServiceIconProps) {
+  const Icon = ICONS[name ?? ""] ?? LayoutGrid;
   return <Icon size={size} strokeWidth={1.75} aria-hidden="true" />;
 }

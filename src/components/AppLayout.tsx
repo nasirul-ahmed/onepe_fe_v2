@@ -11,9 +11,11 @@ import AppSnackbar from "./AppSnackbar";
 import config from "@/config/config.json";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useAndroidBackHandler } from "@/hooks/useAndroindBackHandler";
+import { useAppLinks } from "@/hooks/useAppLinks";
 import { useHistoryTracking } from "@/hooks/useHistoryTracking";
 import { useNavigation } from "@/hooks/useNavigate";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePendingInvite } from "@/hooks/usePendingInvite";
 import { usePreloadPages } from "@/hooks/usePreloadPages";
 import { cn } from "@/lib/utils";
 import styles from "@/styles/components/appLayout.module.css";
@@ -31,6 +33,8 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
   useAndroidBackHandler();
   usePageTitle();
   usePreloadPages();
+  useAppLinks();
+  usePendingInvite();
 
   React.useEffect(() => {
     if (sessionStorage.getItem(SPLASH_SHOWN_KEY)) setShowSplash(false);

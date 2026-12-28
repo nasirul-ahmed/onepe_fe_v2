@@ -2,14 +2,12 @@
 
 import ContentLayout from "@/components/ContentLayout";
 import ServiceCategories from "@/components/ServiceCategories";
-import { useAppServices } from "@/hooks/useAppServices";
+import ServicesState from "@/components/ServicesState";
 
 export default function ServicesPage() {
-  const services = useAppServices();
-
   return (
     <ContentLayout>
-      <ServiceCategories services={services} />
+      <ServicesState>{(services) => <ServiceCategories services={services} />}</ServicesState>
     </ContentLayout>
   );
 }

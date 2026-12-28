@@ -6,12 +6,12 @@ import ErrorState from "@/components/ErrorState";
 import SkeletonList from "@/components/SkeletonList";
 import EmptyState from "@/components/EmptyState";
 import ServiceIcon from "@/components/ServiceIcon";
-import ROUTES, { RouteUtils } from "@/config/routes";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useNavigation } from "@/hooks/useNavigate";
 import { useSearch } from "@/hooks/useSearch";
 import { AppService } from "@/lib/interfaces/services";
-import { findServiceBySlug, isServiceAvailable } from "@/lib/appServices";
+import { useAppServices } from "@/hooks/useAppServices";
+import { pathOfService } from "@/lib/appServices";
 import { matchServices, resolveSearchItem, type SearchItem } from "@/lib/serviceSearch";
 import styles from "@/styles/pages/search.module.css";
 
@@ -42,18 +42,20 @@ function ServiceRow({ service, onOpen }: ServiceRowProps) {
     <li>
       <button type="button" className={styles.row} onClick={() => onOpen(service)}>
         <span className={styles.rowIcon} aria-hidden="true">
-          <ServiceIcon slug={service.slug} size={20} />
+          <ServiceIcon name={service.icon} size={20} />
         </span>
         <span className={styles.rowLabel}>{service.name}</span>
-        {!isServiceAvailable(service.slug) && <span className="text-xs text-on-surface-variant">Soon</span>}
         <ChevronRight size={18} className={styles.rowChevron} aria-hidden="true" />
       </button>
     </li>
   );
 }
 
-export default function SearchClient({ suggestedSlugs }: { suggestedSlugs: string[] }) {
+const SUGGESTIONS_SHOWN = 6;
+
+export default function SearchClient() {
   const { navigate } = useNavigation();
+  const { services } = useAppServices();
   const [searchQuery, setSearchQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -83,18 +85,18 @@ export default function SearchClient({ suggestedSlugs }: { suggestedSlugs: strin
 
   const openService = (service: AppService) => {
     rememberSearch(query);
-    navigate(RouteUtils.build(ROUTES.SERVICE_ENTITY, { slug: service.slug }));
+    navigate(pathOfService(service));
   };
 
   // The server's ranking comes first, then the app's own services it didn't return.
   const serverMatches = (query === debouncedQuery ? (results ?? []) : [])
-    .map(resolveSearchItem)
+    .map((item) => resolveSearchItem(services, item))
     .filter((service): service is AppService => !!service);
-  const matches = [...new Set([...serverMatches, ...matchServices(query)])];
+  const matches = [...new Set([...serverMatches, ...matchServices(services, query)])];
 
-  const suggestions = suggestedSlugs
-    .map(findServiceBySlug)
-    .filter((service): service is AppService => !!service);
+  const suggestions = [...services]
+    .sort((a, b) => Number(b.isPopular) - Number(a.isPopular))
+    .slice(0, SUGGESTIONS_SHOWN);
 
   const renderResults = () => {
     if (matches.length > 0) {

@@ -8,6 +8,7 @@ import { Typography } from "@/components/Typography";
 import type { TopupOutcome, TopupResult } from "@/hooks/useWalletTopup";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import RewardPrompt from "@/modules/rewards/RewardPrompt";
 
 interface TopupResultPanelProps {
   outcome: TopupOutcome;
@@ -105,6 +106,7 @@ export default function TopupResultPanel({
       <div className="mt-3 flex w-full max-w-sm flex-col gap-2">
         {result === "success" && (
           <>
+            <RewardPrompt />
             <Button variant="primary" fullWidth onClick={onDone}>Done</Button>
             <Button variant="outline" fullWidth onClick={onRestart}>Add more</Button>
           </>

@@ -1,39 +1,18 @@
-export type ServiceType = "recharge" | "bill" | "finance" | "other";
-
-export type ServiceCategory =
-  | "recharge"
-  | "bill"
-  | "finance"
-  | "insurance"
-  | "education";
-
+/** One service from GET /app-services. Staff decide in the CMS what is listed, in which order and with which words. */
 export interface AppService {
   id: string;
-
   name: string;
   slug: string;
-
-  type: string;
   category: string;
-
-  icon?: string;
-
+  /** Name of an icon in `components/ServiceIcon.tsx`. */
+  icon?: string | null;
+  /** The built-in screen that runs it, see `app/services/factory.tsx`. A later release may add ones this app lacks. */
+  screen: string;
+  /** Which companies the bill payment screen lists. */
+  billerCategory?: string | null;
   isPopular: boolean;
-  priority: number;
-
-  route: string;
-
-  discountPercentage?: number | null;
-  discountLabel?: string | null;
-
-  keywords?: string[];
-
   displayOrder: number;
-
-  isActive: boolean;
-
-  metadata?: Record<string, unknown> | null;
-
-  createdAt?: Date;
-  updatedAt?: Date;
+  /** Shown on the tile, for example "No fee". */
+  discountLabel?: string | null;
+  keywords?: string[] | null;
 }

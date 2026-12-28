@@ -1,6 +1,7 @@
 "use client";
 import { type FormEvent, useRef, useState } from "react";
 import { ChevronDown, ChevronLeft } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import TextField from "@/components/TextField";
 import Button from "@/components/Button";
 import { ROUTE_PATHS } from "@/config/routes";
@@ -9,6 +10,7 @@ import { useCountdown } from "@/hooks/useCountdown";
 import { getRequestOtpMessage, getVerifyOtpMessage } from "@/lib/otpErrors";
 import styles from "@/styles/pages/login.module.css";
 import { useNavigation } from "@/hooks/useNavigate";
+import { pageAfterLogin } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
 
@@ -19,6 +21,7 @@ const RESEND_WAIT_SECONDS = 30;
 
 export function LoginForm() {
   const { navigate } = useNavigation();
+  const searchParams = useSearchParams();
   const showSnackbar = useAppStore((state) => state.showSnackbar);
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -32,7 +35,7 @@ export function LoginForm() {
   const otpRequest = useRequestOtp();
   const verification = useVerifyOtp();
 
-  // Still busy after success, until Home opens, so the used code can't be sent twice.
+  // Still busy after success, until the next page opens, so the used code can't be sent twice.
   const isVerifying = verification.isPending || verification.isSuccess;
   const isBusy = otpRequest.isPending || isVerifying;
   const isComplete = step === "phone" ? phone.length === PHONE_LENGTH : otp.length === OTP_LENGTH;
@@ -77,7 +80,7 @@ export function LoginForm() {
     verification.mutate(
       { phone, otp },
       {
-        onSuccess: () => navigate(ROUTE_PATHS.HOME),
+        onSuccess: () => navigate(pageAfterLogin(searchParams), { replace: true }),
         onError: () => {
           isLocked.current = false;
           focusInput();
