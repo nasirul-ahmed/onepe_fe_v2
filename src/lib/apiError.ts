@@ -12,6 +12,7 @@ export const API_ERROR_CODES = {
   APP_SERVICE_OFF: 16001,
   BILL_QUOTE_EXPIRED: 18004,
   INVITE_CODE_INVALID: 19000,
+  REWARD_EXPIRED: 19003,
 } as const;
 
 export interface ApiError {

@@ -2,26 +2,30 @@ import httpClient from "@/lib/clients/httpClient";
 
 export type RewardTrigger = "FIRST_RECHARGE" | "FIRST_TOPUP";
 
-/** The server doesn't say what is inside until the card is scratched. */
-export interface HiddenCard {
+/** What is known about any card. */
+export interface CardFace {
   id: string;
   trigger: RewardTrigger;
+  status: "ready" | "opened" | "expired" | "refused";
   createdAt: string;
-  scratchedAt: null;
-}
-
-export interface RevealedCard {
-  id: string;
-  trigger: RewardTrigger;
-  createdAt: string;
-  scratchedAt: string;
-  /** cash: already in the wallet. brand: a voucher, offer or coupon. */
+  /** Can be scratched before this moment. */
+  expiresAt: string;
+  /** cash: money for the wallet. brand: a voucher, offer or coupon. */
   kind: "cash" | "brand";
   /** PAISE. */
   amountPaise: number;
   title: string;
   brandName: string | null;
   brandLogoUrl: string | null;
+}
+
+/** Not scratched. The server keeps a coupon's code and terms until it is. */
+export interface HiddenCard extends CardFace {
+  scratchedAt: null;
+}
+
+export interface RevealedCard extends CardFace {
+  scratchedAt: string;
   terms: string | null;
   redeemUrl: string | null;
   couponCode: string | null;
@@ -35,20 +39,37 @@ export interface Rewards {
   toScratch: number;
   /** PAISE won from scratch cards. */
   wonPaise: number;
+  rules: { cardDays: number; yearlyLimitPaise: number };
+}
+
+export interface InvitedFriend {
+  name: string;
+  joinedAt: string;
+  /** The reward comes after the friend's first payment, see `friendStatus`. */
+  status: "waiting" | "earned" | "paid" | "not_paid" | "expired" | "refused";
+  /** PAISE promised, or paid. */
+  rewardPaise: number;
+  minPaymentPaise: number;
+  payBefore: string;
+  isLimitReached: boolean;
 }
 
 export interface Invites {
   code: string;
   link: string;
-  /** PAISE for each new user, or 0 while invites pay nothing. */
+  /** PAISE for each friend, or 0 while invites pay nothing. */
   rewardPaise: number;
+  /** PAISE. The smallest first payment of a friend that counts. */
+  minPaymentPaise: number;
+  /** How long a friend has to make it after joining. */
+  payWindowDays: number;
   /** Paid invites per month. */
   monthlyLimit: number;
   friendsJoined: number;
   earnedPaise: number;
   /** A new account may still say who invited it. */
   canClaim: boolean;
-  friends: { name: string; joinedAt: string; rewardPaise: number }[];
+  friends: InvitedFriend[];
 }
 
 export const getRewards = async () => (await httpClient.get<Rewards>("/rewards")).data;

@@ -54,7 +54,7 @@ function open(url: string, { services = [service("electricity"), service("dth")]
     "GET /service-orders/SO_1": () => ({
       body: { orderId: "SO_1", status: "SUCCESS", isTerminal: true, amount: 450.5, billerName: "North Power", customerName: "Asha", targetIdentifier: "1234567891", createdAt: "2026-12-27T00:00:00Z" },
     }),
-    "GET /rewards": () => ({ body: { items: [], toScratch: 0, wonPaise: 0 } }),
+    "GET /rewards": () => ({ body: { items: [], toScratch: 0, wonPaise: 0, rules: { cardDays: 45, yearlyLimitPaise: 200_000 } } }),
   });
   router.open(url);
   renderWithQueries(<ServiceView />);

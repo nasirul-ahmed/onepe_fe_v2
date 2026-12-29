@@ -12,7 +12,7 @@ import DynamicBanner, { canShowBanner } from "./DynamicBanner";
 export default function BannerCarousel() {
   const { data, isLoading } = useHomeBanners();
 
-  if (isLoading) return <Skeleton variant="rounded" height={132} aria-hidden="true" />;
+  if (isLoading) return <Skeleton variant="rounded" height="auto" className="min-h-40 rounded-2xl sm:min-h-48" aria-hidden="true" />;
 
   const banners = data?.filter(canShowBanner) ?? [];
   if (banners.length === 0) return null;

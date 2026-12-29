@@ -13,36 +13,52 @@ import { ROUTE_PATHS } from "@/config/routes";
 import { useNavigation } from "@/hooks/useNavigate";
 import { useRewards } from "@/hooks/useRewards";
 import { formatPaise } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import type { RewardCard } from "@/services/rewards.service";
 import PrizeFace from "./PrizeFace";
-import { TRIGGER_LABELS } from "./labels";
+import { prizeName, timeLeft } from "./labels";
 import { useOpenCard } from "./useOpenCard";
 
+const TILE = "aspect-square w-full overflow-hidden rounded-3xl border border-outline-variant";
+
 function CardTile({ card, onOpen }: { card: RewardCard; onOpen: () => void }) {
+  if (card.status === "expired" || card.status === "refused") {
+    return (
+      <div className={cn(TILE, "flex flex-col items-center justify-center gap-2 bg-surface-variant p-3 text-center text-on-surface-variant")}>
+        <Gift size={28} aria-hidden="true" />
+        <span className="line-clamp-2 shrink-0 break-words text-sm font-semibold">{prizeName(card)}</span>
+        <span className="text-xs">{card.status === "expired" ? "Expired" : "No longer available"}</span>
+      </div>
+    );
+  }
+  const { text, isUrgent } = timeLeft(card.expiresAt);
   return (
-    <ButtonBase
-      onClick={onOpen}
-      className="aspect-square w-full overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-elevation-1"
-    >
+    <ButtonBase onClick={onOpen} className={cn(TILE, "bg-surface shadow-elevation-1")}>
       {card.scratchedAt ? (
         <PrizeFace card={card} />
       ) : (
-        <span className="flex h-full w-full flex-col items-center justify-center gap-2 bg-primary p-3 text-center text-on-primary">
-          <Gift size={36} aria-hidden="true" />
+        <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-primary p-3 text-center text-on-primary">
+          <Gift size={32} aria-hidden="true" />
+          <span className={cn("line-clamp-2 shrink-0 break-words font-bold", card.kind === "cash" ? "text-lg" : "text-sm leading-tight")}>{prizeName(card)}</span>
           <span className="text-sm font-semibold">Tap to scratch</span>
-          <span className="text-xs">{TRIGGER_LABELS[card.trigger]}</span>
+          <span className={cn("text-xs", isUrgent && "rounded-full bg-on-primary px-2 py-0.5 font-bold text-primary")}>{text}</span>
         </span>
       )}
     </ButtonBase>
   );
 }
 
-/** Everything the user has won, unopened cards first. */
+/** Cards to scratch first, the one that expires soonest on top; then opened ones, then ended ones. */
+const ORDER: Record<RewardCard["status"], number> = { ready: 0, opened: 1, expired: 2, refused: 2 };
+const byUrgency = (a: RewardCard, b: RewardCard) =>
+  ORDER[a.status] - ORDER[b.status] || (a.status === "ready" ? Date.parse(a.expiresAt) - Date.parse(b.expiresAt) : 0);
+
+/** Everything the user has won. */
 export default function RewardsView() {
   const { navigate } = useNavigation();
   const { data, isError, isFetching, refetch } = useRewards();
   const openCard = useOpenCard();
-  const cards = [...(data?.items ?? [])].sort((a, b) => Number(!!a.scratchedAt) - Number(!!b.scratchedAt));
+  const cards = [...(data?.items ?? [])].sort(byUrgency);
 
   const renderCards = () => {
     if (!data) {
@@ -106,12 +122,16 @@ export default function RewardsView() {
         <Card className="flex flex-wrap items-center gap-3 p-4">
           <UserPlus size={24} aria-hidden="true" className="shrink-0 text-primary" />
           <p className="min-w-0 flex-1 basis-40 text-sm font-medium text-on-surface">
-            Invite friends and earn for each one who joins.
+            Invite friends and earn when they start paying with OnePe.
           </p>
           <Button variant="outline" size="sm" onClick={() => navigate(ROUTE_PATHS.INVITE)}>
             Invite
           </Button>
         </Card>
+
+        <Button className="text-primary" onClick={() => navigate(ROUTE_PATHS.REWARD_RULES)}>
+          How rewards work
+        </Button>
       </div>
     </ContentLayout>
   );

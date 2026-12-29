@@ -29,13 +29,14 @@ npm run dev                 # http://localhost:3000
 | Route | What it does |
 |---|---|
 | `/login`, `/select-language` | Phone and OTP sign-in, with a 30-second wait between codes. Error texts are in `lib/otpErrors.ts`. Languages: "coming soon" page |
-| `/home` | Wallet balance (and money on hold), services, live banners, the 5 latest transactions. Signed-out visitors see the services and a login button |
+| `/home` | Wallet balance (and money on hold), services, live banners (the whole banner is tappable), the 5 latest transactions. Signed-out visitors see the services and a login button |
 | `/home/wallet-topup` | Add money (₹1–₹50,000) and top-up history. After any checkout, `hooks/useWalletTopup.ts` asks the server for the result and keeps checking an undecided one for a few minutes. An open top-up is saved on the device and picked up on the next visit |
 | `/transactions` | Wallet history grouped by day, with search (name, amount, reference) and status filters. The API can't search, so both cover only the transactions loaded so far; the screen says how many and offers to load older ones |
 | `/services`, `/services/[slug]` | Services from the server, managed in the CMS. A hidden one says it isn't available. `/services/open?service=<slug>` opens services added after this build |
 | `/services/<bill service>?step=…` | Company → customer details → `confirm` → status. The bill is kept in memory only, so a reload starts again |
-| `/rewards` | Scratch cards and what the user won. The prize arrives from the server when the card is scratched |
-| `/invite` | Invite code, link and friends who joined. With `?code=…` it is the page a guest lands on |
+| `/rewards` | Scratch cards with their prize and last day, and what the user won. A coupon's code arrives when the card is scratched |
+| `/rewards/how-it-works` | The rules of rewards, with the server's current amounts and limits |
+| `/invite` | Invite code, link, and where the reward for each friend stands. With `?code=…` it is the page a guest lands on |
 | `/services/recharge?step=…` | `details` → `plans` → `confirm` → `recharge-status`. The 10th digit starts one operator lookup; if it fails, the user stays on `details` |
 | `/search` | Finds services by name or keyword, using the search API and the server's service list |
 | `/notifications` | Empty until the backend has a notifications endpoint (M11.3) |

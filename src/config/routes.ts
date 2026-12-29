@@ -66,6 +66,12 @@ export const ROUTES: Record<string, RouteConfig> = {
     requiresBackButton: true,
     parentRoute: "/home",
   },
+  REWARD_RULES: {
+    path: "/rewards/how-it-works",
+    name: "How Rewards Work",
+    requiresBackButton: true,
+    parentRoute: "/rewards",
+  },
   INVITE: {
     path: "/invite",
     name: "Invite Friends",

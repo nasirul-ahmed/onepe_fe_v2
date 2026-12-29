@@ -10,7 +10,7 @@ function resolveBanner({ component, version, data }: BaseBanner) {
 
   return {
     Component: entry.component,
-    // The button's target can come with the props or as the banner's first event (see CreateBannerDto).
+    // What a tap opens can come with the props or as the banner's first event (see CreateBannerDto).
     props: { ...parsed.data, action: parsed.data.action ?? data.events?.[0]?.action },
   };
 }

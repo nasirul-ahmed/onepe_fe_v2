@@ -9,12 +9,15 @@ import ErrorState from "@/components/ErrorState";
 import SectionHeader from "@/components/SectionHeader";
 import SkeletonList from "@/components/SkeletonList";
 import { Typography } from "@/components/Typography";
+import { ROUTE_PATHS } from "@/config/routes";
+import { useNavigation } from "@/hooks/useNavigate";
 import { useInvites } from "@/hooks/useRewards";
 import { formatDate } from "@/lib/dates";
-import { formatPaise, formatRupees } from "@/lib/money";
+import { formatPaise } from "@/lib/money";
 import { canShare, copyText, shareLink } from "@/lib/share";
 import { useAppStore } from "@/store/app-store";
 import ClaimInviteForm from "./ClaimInviteForm";
+import { friendStatus, rupeesFromPaise } from "./labels";
 
 const COPY_FAILED = "Couldn't copy. Press and hold the code to select it.";
 
@@ -30,6 +33,7 @@ function Total({ label, value }: { label: string; value: string }) {
 /** The user's own code and link, and what their invites have brought. */
 export default function MyInvites() {
   const { data, isError, isFetching, refetch } = useInvites();
+  const { navigate } = useNavigation();
   const showSnackbar = useAppStore((state) => state.showSnackbar);
 
   if (!data) {
@@ -44,8 +48,8 @@ export default function MyInvites() {
     );
   }
 
-  const { code, link, rewardPaise, monthlyLimit, friendsJoined, earnedPaise, canClaim, friends } = data;
-  const reward = formatRupees(rewardPaise / 100);
+  const { code, link, rewardPaise, minPaymentPaise, payWindowDays, monthlyLimit, friendsJoined, earnedPaise, canClaim, friends } = data;
+  const reward = rupeesFromPaise(rewardPaise);
 
   const copy = async (text: string, done: string) => showSnackbar((await copyText(text)) ? done : COPY_FAILED);
   const share = async () => {
@@ -64,13 +68,16 @@ export default function MyInvites() {
             <UserPlus size={28} aria-hidden="true" />
           </span>
           <Typography variant="h3" as="h2">
-            {rewardPaise > 0 ? `Get ${reward} for every friend who joins` : "Invite your friends to OnePe"}
+            {rewardPaise > 0 ? `Get ${reward} for every friend who starts paying` : "Invite your friends to OnePe"}
           </Typography>
           <p className="max-w-sm text-sm">
             {rewardPaise > 0
-              ? `The money goes straight to your wallet when a new user signs up with your link or code. Up to ${monthlyLimit} friends a month.`
+              ? `Your friend joins with your link and makes a first recharge or bill payment of ${rupeesFromPaise(minPaymentPaise)} or more within ${payWindowDays} days. Then ${reward} goes to your wallet. Up to ${monthlyLimit} friends a month.`
               : "Share your link so they can recharge and pay bills too."}
           </p>
+          <Button size="sm" className="text-primary" onClick={() => navigate(ROUTE_PATHS.REWARD_RULES)}>
+            See all the rules
+          </Button>
 
           <div className="flex w-full max-w-sm flex-wrap items-center gap-2 rounded-xl border border-dashed border-outline bg-surface p-2 pl-4 text-on-surface">
             <span className="min-w-0 flex-1 text-left">
@@ -116,8 +123,9 @@ export default function MyInvites() {
                     <span className="min-w-0">
                       <span className="block font-semibold tabular-nums text-on-surface">{friend.name}</span>
                       <span className="block text-sm text-on-surface-variant">Joined {formatDate(friend.joinedAt)}</span>
+                      <span className="block text-sm text-on-surface-variant">{friendStatus(friend)}</span>
                     </span>
-                    {friend.rewardPaise > 0 && (
+                    {friend.status === "paid" && (
                       <span className="font-bold tabular-nums text-success">+{formatPaise(friend.rewardPaise)}</span>
                     )}
                   </li>
