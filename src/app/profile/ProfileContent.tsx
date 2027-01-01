@@ -15,6 +15,7 @@ import { ROUTE_PATHS } from "@/config/routes";
 import { useLogout } from "@/hooks/useAuth";
 import { useNavigation } from "@/hooks/useNavigate";
 import { useTheme } from "@/hooks/useTheme";
+import { MODAL_TYPES, useAppStore } from "@/store/app-store";
 import AccountCard from "./AccountCard";
 
 /** Only destinations that exist. Security returns when its screen is built. */
@@ -28,9 +29,20 @@ const ACCOUNT_LINKS = [
 export default function ProfileContent() {
   const { theme, toggleTheme } = useTheme();
   const { navigate } = useNavigation();
+  const openModal = useAppStore((state) => state.openModal);
   const { mutate: logout, isPending: isSigningOut } = useLogout();
   const isDark = theme === "dark";
   const ThemeIcon = isDark ? Moon : Sun;
+
+  const askSignOut = () =>
+    openModal(MODAL_TYPES.CONFIRM_ACTION, {
+      title: "Sign out?",
+      message: "You'll need a new OTP to come back.",
+      confirmLabel: "Sign out",
+      errorMessage: "Couldn't sign out. Try again.",
+      // Not awaited: the phone is signed out even when the server can't be reached.
+      onConfirm: async () => logout(),
+    });
 
   return (
     <ContentLayout>
@@ -73,7 +85,7 @@ export default function ProfileContent() {
         <Button
           variant="outline"
           icon={LogOut}
-          onClick={() => logout()}
+          onClick={askSignOut}
           disabled={isSigningOut}
           aria-busy={isSigningOut}
           className="border-error text-error"

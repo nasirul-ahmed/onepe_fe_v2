@@ -43,7 +43,7 @@ export default function WalletTopupView() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pb-6 pt-3">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pb-6 pt-4">
       <Card className="p-4">
         <WalletBalance />
       </Card>

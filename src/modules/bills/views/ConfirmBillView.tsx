@@ -7,13 +7,13 @@ import { Chip } from "@/components/Chip";
 import TextField from "@/components/TextField";
 import { Typography } from "@/components/Typography";
 import { useFetchBill } from "@/hooks/useBills";
-import { useWalletBalance } from "@/hooks/useWallet";
 import { formatDate } from "@/lib/dates";
 import type { AppService } from "@/lib/interfaces/services";
-import { formatPaise, formatRupees } from "@/lib/money";
+import { formatRupees } from "@/lib/money";
 import { canTypeAmount } from "@/lib/topupAmount";
 import PaymentFailureAlert from "@/modules/orders/PaymentFailureAlert";
 import type { PaymentFailure } from "@/modules/orders/usePaymentAttempt";
+import WalletSource from "@/modules/orders/WalletSource";
 import type { Bill, Biller } from "@/services/bills.service";
 import { useBillStore } from "@/store/bill-store";
 import { getLimitsText, getQuickAmounts } from "../billAmount";
@@ -68,7 +68,6 @@ export default function ConfirmBillView({
   statusPath,
 }: ConfirmBillViewProps) {
   const { inputs, amount: typed, setAmount, setBill } = useBillStore();
-  const { data: wallet } = useWalletBalance();
   const refetchBill = useFetchBill();
   const choosesAmount = bill.amountMode === "range";
   const hasWrongAmount = choosesAmount && typed !== "" && amount === null;
@@ -155,9 +154,7 @@ export default function ConfirmBillView({
                 <Typography variant="amount">{formatRupees(bill.amount ?? 0)}</Typography>
               </>
             )}
-            <p className="text-sm text-on-surface-variant">
-              From your OnePe wallet{wallet && ` · ${formatPaise(wallet.availableBalance)} available`}
-            </p>
+            <WalletSource />
           </Card>
 
           {failure && (

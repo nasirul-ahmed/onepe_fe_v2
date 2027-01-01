@@ -33,7 +33,7 @@ export const ROUTES: Record<string, RouteConfig> = {
   },
   TRANSACTIONS: {
     path: "/transactions",
-    name: "Transactions",
+    name: "History",
     isBottomTabRoute: true,
     parentRoute: "/home",
   },

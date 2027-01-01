@@ -43,8 +43,8 @@ export default function ServicesGrid({ services, onOpen }: ServicesGridProps) {
   };
 
   return (
-    // Four columns on the narrowest phones, more as there is room.
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-1">
+    // As many columns as fit. `ch` follows the phone's text size, so large names get wider tiles, not broken words.
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(4.25rem,9ch),1fr))] gap-1 text-xs">
       {services.map((service) => (
         <li key={service.slug} className="flex">
           <ServiceTile service={service} onClick={() => open(service)} />

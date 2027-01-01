@@ -14,7 +14,7 @@ export default function Wallet() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   return (
-    <Card className="flex flex-col gap-2 p-4 shadow-elevation-1">
+    <Card className="flex flex-col gap-4 p-4 shadow-elevation-1">
       <WalletBalance />
       {isAuthenticated && (
         <Button

@@ -10,6 +10,7 @@ import { formatRupees } from "@/lib/money";
 import { cleanPhoneNumber, formatCircle, formatMobile, formatOperator } from "@/lib/utils";
 import PaymentFailureAlert from "@/modules/orders/PaymentFailureAlert";
 import type { PaymentFailure } from "@/modules/orders/usePaymentAttempt";
+import WalletSource from "@/modules/orders/WalletSource";
 import { SHEET_TYPES, useAppStore } from "@/store/app-store";
 import { useRechargeStore } from "@/store/recharge-store";
 import PlanFact from "../components/PlanFact";
@@ -60,6 +61,8 @@ export function ConfirmPlanView({
 
   if (!contact || !plan) return null;
 
+  const price = formatRupees(Number(plan.amount));
+
   const isOwnNumber = contact.phone === cleanPhoneNumber(user?.phone ?? "");
   const ownName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
   const name = isOwnNumber ? ownName : contact.name;
@@ -87,7 +90,10 @@ export function ConfirmPlanView({
                 Change Plan
               </Button>
             </div>
-            <Typography variant="amount">{formatRupees(Number(plan.amount))}</Typography>
+            <div className="flex flex-col gap-1">
+              <Typography variant="amount">{price}</Typography>
+              <WalletSource />
+            </div>
             <dl className="flex flex-wrap gap-x-8 gap-y-2">
               {plan.validity && <PlanFact label="Validity" value={plan.validity} />}
               {plan.data && <PlanFact label="Data" value={plan.data} />}
@@ -145,7 +151,7 @@ export function ConfirmPlanView({
           size="lg"
           className="mx-auto flex w-full max-w-2xl"
         >
-          {isSubmitting ? "Starting recharge..." : "Proceed to Recharge"}
+          {isSubmitting ? "Starting recharge..." : `Pay ${price}`}
         </Button>
       </div>
     </div>

@@ -31,7 +31,7 @@ function TestApp() {
 }
 
 const arrived = (url: string) => waitFor(() => expect(router.current()).toBe(url));
-const tap = (name: string) => userEvent.click(screen.getByRole("button", { name }));
+const tap = (name: string | RegExp) => userEvent.click(screen.getByRole("button", { name }));
 
 const BACK = {
   "the app's arrow": () => tap("Go back"),
@@ -63,7 +63,7 @@ it.each(backButtons)("leaves the recharge after Change Plan, with %s", async (_,
 
 it.each(backButtons)("never returns to the payment step after paying, with %s", async (_, goBack) => {
   await openConfirm();
-  await tap("Proceed to Recharge");
+  await tap(/^Pay ₹/);
   await arrived(RECHARGE_STEPS.status("SO_1"));
   await goBack();
   await arrived(RECHARGE_STEPS.details); // the plans step has no number any more and steps aside

@@ -6,6 +6,9 @@ export const BOTTOM_NAVIGATION_HEIGHT = 60;
 /** Follows the text size setting, up to what fits four tabs side by side. */
 const LABEL_SIZE = "min(0.75rem, 4vw)";
 
+/** The bar grows by the phone's gesture bar area, so that area never squeezes the tabs. */
+const barHeight = (px: number) => `calc(${px}px + env(safe-area-inset-bottom))`;
+
 /** Phones in landscape: one line per tab leaves the page more height. */
 const SHORT_SCREEN = "@media (max-height: 480px)";
 
@@ -15,8 +18,8 @@ export const bottomNavigationOverrides: ThemeComponents = {
     styleOverrides: {
       root: ({ theme }) => ({
         height: "auto",
-        minHeight: BOTTOM_NAVIGATION_HEIGHT,
-        [SHORT_SCREEN]: { minHeight: MIN_TOUCH_TARGET + 1 }, // plus the top border
+        minHeight: barHeight(BOTTOM_NAVIGATION_HEIGHT),
+        [SHORT_SCREEN]: { minHeight: barHeight(MIN_TOUCH_TARGET + 1) }, // plus the top border
         paddingBottom: "env(safe-area-inset-bottom)",
         backgroundColor: theme.vars.palette.background.paper,
         borderTop: `1px solid ${theme.vars.palette.divider}`,

@@ -8,17 +8,9 @@ import { QueryProvider } from "@/components/providers/QueryProvider";
 import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 import React, { Suspense } from "react";
-import localFont from "next/font/local";
-import { cn } from "@/lib/utils";
 import { Work_Sans } from "next/font/google";
 import Loader from "@/components/Loader";
 import { COLOR_SCHEME_ATTRIBUTE, COLOR_SCHEME_CONFIG } from "@/theme/colorScheme";
-
-const rocky = localFont({
-  src: "./fonts/rocky.ttf",
-  variable: "--font-rocky",
-  display: "swap",
-});
 
 const workSans = Work_Sans({
   subsets: ["latin"],
@@ -44,8 +36,8 @@ export default function RootLayout({
 }) {
   return (
     // The script below sets the theme class on <html> before React hydrates, so that difference is expected.
-    // The font variables are on <html> too, because MUI's font variables on :root refer to them.
-    <html lang="en" className={cn(rocky.variable, workSans.variable)} suppressHydrationWarning>
+    // The font variable is on <html> too, because MUI's font variables on :root refer to it.
+    <html lang="en" className={workSans.variable} suppressHydrationWarning>
       <head>
         {/* In the head, so it runs before the browser can paint any of the body. */}
         <InitColorSchemeScript attribute={COLOR_SCHEME_ATTRIBUTE} {...COLOR_SCHEME_CONFIG} />

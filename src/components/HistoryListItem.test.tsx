@@ -31,3 +31,8 @@ it("says a pending credit still has to be confirmed", () => {
   show("credit", "pending");
   expect(screen.getByText("Awaiting confirmation")).toBeTruthy();
 });
+
+it.each(["success", "completed"])("calls a %s transaction Success, like the filter does", (status) => {
+  show("credit", status);
+  expect(screen.getByText("Success")).toBeTruthy();
+});

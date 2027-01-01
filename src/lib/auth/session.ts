@@ -38,8 +38,14 @@ export class SessionEndedError extends Error {
 
 // ---- native secure storage (loaded only on native, so the web bundle doesn't carry it) ----
 
-let storageReady: Promise<typeof import("@aparajita/capacitor-secure-storage").SecureStorage> | null = null;
+type SecureStoragePlugin = typeof import("@aparajita/capacitor-secure-storage").SecureStorage;
 
+let storageReady: Promise<{ storage: SecureStoragePlugin }> | null = null;
+
+/**
+ * Resolves to `{ storage }`, never to the plugin itself. A Capacitor plugin answers to every property name, `then`
+ * included, so a promise resolved with one takes it for another promise and waits on it forever.
+ */
 function secureStorage() {
   storageReady ??= (async () => {
     const { SecureStorage, KeychainAccess } = await import("@aparajita/capacitor-secure-storage");
@@ -47,15 +53,18 @@ function secureStorage() {
     // Never synced to iCloud or restored onto another phone: a copied refresh token is a copied session.
     await SecureStorage.setSynchronize(false);
     await SecureStorage.setDefaultKeychainAccess(KeychainAccess.afterFirstUnlockThisDeviceOnly);
-    return SecureStorage;
-  })();
+    return { storage: SecureStorage };
+  })().catch((error) => {
+    storageReady = null; // let the next call, such as a login, try again
+    throw error;
+  });
   return storageReady;
 }
 
 /** Native request headers: they tell the API to deliver the refresh token in the body, and name the device. */
 async function nativeHeaders(): Promise<Record<string, string>> {
   if (headersCache) return headersCache;
-  const storage = await secureStorage();
+  const { storage } = await secureStorage();
   let deviceId = await storage.getItem(DEVICE_KEY);
   if (!deviceId) {
     deviceId = crypto.randomUUID(); // first launch; kept until the app is uninstalled
@@ -118,7 +127,8 @@ function scheduleEarlyRefresh(token: string) {
 /** After an OTP login. `refreshToken` is present only for native clients. */
 export async function startSession(newAccessToken: string, refreshToken?: string) {
   if (isNative() && refreshToken) {
-    await (await secureStorage()).setItem(REFRESH_KEY, refreshToken);
+    const { storage } = await secureStorage();
+    await storage.setItem(REFRESH_KEY, refreshToken);
   } else if (!isNative()) {
     localStorage.setItem(WEB_SESSION_HINT, "1");
   }
@@ -131,7 +141,8 @@ export async function clearSession() {
   if (refreshTimer) clearTimeout(refreshTimer);
   refreshTimer = null;
   if (isNative()) {
-    await (await secureStorage()).removeItem(REFRESH_KEY).catch(() => undefined);
+    const { storage } = await secureStorage();
+    await storage.removeItem(REFRESH_KEY).catch(() => undefined);
   } else {
     localStorage.removeItem(WEB_SESSION_HINT);
     localStorage.removeItem("accessToken"); // left behind by builds before Phase A
@@ -140,7 +151,10 @@ export async function clearSession() {
 
 /** Is there anything to restore a session from? Native: a stored refresh token. Web: the hint. */
 export async function hasStoredSession(): Promise<boolean> {
-  if (isNative()) return !!(await (await secureStorage()).getItem(REFRESH_KEY));
+  if (isNative()) {
+    const { storage } = await secureStorage();
+    return !!(await storage.getItem(REFRESH_KEY));
+  }
   // Builds before Phase A kept the access token in localStorage; their refresh cookie can still be upgraded.
   return !!localStorage.getItem(WEB_SESSION_HINT) || !!localStorage.getItem("accessToken");
 }
@@ -158,7 +172,7 @@ export function refreshSession(): Promise<string> {
 
 async function doRefresh(): Promise<string> {
   const headers = await clientHeaders();
-  const storage = isNative() ? await secureStorage() : null;
+  const storage = isNative() ? (await secureStorage()).storage : null;
   const stored = storage ? await storage.getItem(REFRESH_KEY) : null;
   if (storage && !stored) throw new SessionEndedError();
 

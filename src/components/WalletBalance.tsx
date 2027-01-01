@@ -36,7 +36,6 @@ export default function WalletBalance() {
 
   const renderNote = () => {
     if (isPaused) return data ? "You're offline. This is your last known balance." : "You're offline.";
-    if (isFetching && data) return "Updating...";
     if (isError) return data ? "Couldn't refresh. This is your last known balance." : "Couldn't load your balance.";
     if (heldBalance > 0) return `${formatPaise(heldBalance)} more is on hold for payments in progress.`;
     return null;
@@ -51,7 +50,7 @@ export default function WalletBalance() {
         <Typography variant="small" textColor="muted">
           Available balance
         </Typography>
-        <IconButton aria-label="Refresh Balance" onClick={() => refetch()} disabled={isFetching}>
+        <IconButton aria-label="Refresh Balance" aria-busy={isFetching} onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw size={18} aria-hidden="true" className={cn(isFetching && "animate-spin")} />
         </IconButton>
       </div>
@@ -62,8 +61,8 @@ export default function WalletBalance() {
         {!data && !isFetching && "₹—"}
       </Typography>
 
-      {/* Keeps its line, so the page doesn't jump on each refresh. */}
-      <p role="status" className={cn("mt-1 min-h-5 text-sm", showsError ? "text-error" : "text-on-surface-variant")}>
+      {/* Takes no room until there is something to say. The turning icon already shows a refresh. */}
+      <p role="status" className={cn("mt-1 text-sm empty:mt-0", showsError ? "text-error" : "text-on-surface-variant")}>
         {note}
       </p>
     </div>

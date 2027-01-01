@@ -46,6 +46,14 @@ const hasMovedMoney = ({ status, type }: HistoryItemData) => {
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+/** Top-ups say "success" and orders "completed": both read as "Success", like the filter on the History page. */
+const getStatusLabel = ({ status, type }: HistoryItemData) => {
+  const semanticStatus = getSemanticStatus(status);
+  if (semanticStatus === "success") return "Success";
+  if (semanticStatus === "pending" && type === "credit") return "Awaiting confirmation";
+  return capitalize(status);
+};
+
 /** Failed and refunded amounts are crossed out: they aren't in the wallet and won't be. */
 const isVoid = (status: string) =>
   getSemanticStatus(status) === "failed" || status.toLowerCase() === "refunded";
@@ -79,8 +87,6 @@ export default function HistoryListItem({
   const statusStyle = STATUS_STYLES[semanticStatus];
   const showDirection = hasMovedMoney(item);
   const isCredit = item.type === "credit";
-  const statusLabel =
-    isCredit && semanticStatus === "pending" ? "Awaiting confirmation" : capitalize(item.status);
   const displayTitle = item.title || item.description || "Wallet Transaction";
   const Row = onClick ? "button" : "div";
 
@@ -107,7 +113,7 @@ export default function HistoryListItem({
         <div className="flex flex-col min-w-0 gap-1">
           <h3 className="break-words text-sm font-semibold text-on-surface">{displayTitle}</h3>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Chip size="small" variant="soft" color={statusStyle.tone} label={statusLabel} />
+            <Chip size="small" variant="soft" color={statusStyle.tone} label={getStatusLabel(item)} />
             <span className="text-xs font-medium text-on-surface-variant whitespace-nowrap">
               {showTime ? formatTime(item.createdAt) : formatDate(item.createdAt)}
             </span>

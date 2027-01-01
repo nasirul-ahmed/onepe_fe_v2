@@ -36,7 +36,7 @@ export default function TopupHistory() {
               <li key={item.id}>
                 {/* Every top-up is a credit; the row decides from its status whether money came in. */}
                 <HistoryListItem
-                  item={{ ...item, type: "credit" }}
+                  item={{ ...item, title: "Wallet top-up", type: "credit" }}
                   icon={<IndianRupee size={20} aria-hidden="true" />}
                 />
               </li>

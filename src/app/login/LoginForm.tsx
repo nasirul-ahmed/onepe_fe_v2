@@ -4,6 +4,7 @@ import { ChevronDown, ChevronLeft } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import TextField from "@/components/TextField";
 import Button from "@/components/Button";
+import Logo from "@/components/Logo";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useRequestOtp, useVerifyOtp } from "@/hooks/useAuth";
 import { useCountdown } from "@/hooks/useCountdown";
@@ -11,7 +12,6 @@ import { getRequestOtpMessage, getVerifyOtpMessage } from "@/lib/otpErrors";
 import styles from "@/styles/pages/login.module.css";
 import { useNavigation } from "@/hooks/useNavigate";
 import { pageAfterLogin } from "@/lib/links";
-import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/app-store";
 
 const PHONE_LENGTH = 10;
@@ -110,7 +110,9 @@ export function LoginForm() {
   return (
     <form className={styles.container} onSubmit={handleSubmit} noValidate>
       <div className={styles.header}>
-        <h1 className={cn(styles.logo, 'font-rocky text-sm mt-4')}>Onepe</h1>
+        <h1 className={styles.logo}>
+          <Logo className="h-14" />
+        </h1>
         <div className={styles.headerActions}>
           <button
             type="button"

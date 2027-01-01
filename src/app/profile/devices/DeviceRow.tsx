@@ -1,7 +1,7 @@
 import Chip from "@mui/material/Chip";
 import { Monitor, Smartphone } from "lucide-react";
 import Button from "@/components/Button";
-import { formatDate, formatDateTime } from "@/lib/dates";
+import { formatDate, formatTime } from "@/lib/dates";
 import { getDeviceName } from "@/lib/deviceName";
 import type { DeviceSession } from "@/services/auth.services";
 
@@ -23,7 +23,9 @@ export default function DeviceRow({ session, onSignOut }: DeviceRowProps) {
         {current ? (
           <Chip size="small" variant="soft" color="success" label="This device" />
         ) : (
-          <p className="text-sm text-on-surface-variant">Last active {formatDateTime(lastUsedAt)}</p>
+          <p className="text-sm text-on-surface-variant">
+            Last active {formatDate(lastUsedAt)}, <span className="whitespace-nowrap">{formatTime(lastUsedAt)}</span>
+          </p>
         )}
         <p className="text-xs text-on-surface-variant">
           Signed in {formatDate(createdAt)}

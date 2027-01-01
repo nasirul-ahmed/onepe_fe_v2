@@ -39,7 +39,7 @@ npm run dev                 # http://localhost:3000
 | `/invite` | Invite code, link, and where the reward for each friend stands. With `?code=…` it is the page a guest lands on |
 | `/services/recharge?step=…` | `details` → `plans` → `confirm` → `recharge-status`. The 10th digit starts one operator lookup; if it fails, the user stays on `details` |
 | `/search` | Finds services by name or keyword, using the search API and the server's service list |
-| `/notifications` | Empty until the backend has a notifications endpoint (M11.3) |
+| `/notifications` | Results of top-ups, recharges and bills. Opening the page marks them as read; the bell in the header has a dot while there are new ones |
 | `/profile`, `/profile/manage-notifications` | Account details, theme, and notification preferences saved to the server |
 | `/profile/devices` | Signed-in devices. Sign out one of them, or all of them, this one included |
 | `/design-system` | Developer preview of the theme and components. Not in released builds |

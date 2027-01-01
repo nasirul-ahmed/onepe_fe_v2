@@ -28,11 +28,17 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   // 1. Cold start: restore from the refresh cookie (web) or secure storage (native), showing the loader meanwhile.
   useEffect(() => {
     let cancelled = false;
-    restoreSession().then((signedIn) => {
-      if (cancelled) return;
-      setAuthenticated(signedIn);
-      setInitialized(true);
-    });
+    restoreSession()
+      // The phone's secure storage can't be read: ask for a login rather than leave the loader up forever.
+      .catch((error) => {
+        console.error("Could not restore the session", error);
+        return false;
+      })
+      .then((signedIn) => {
+        if (cancelled) return;
+        setAuthenticated(signedIn);
+        setInitialized(true);
+      });
     return () => {
       cancelled = true;
     };

@@ -11,7 +11,7 @@ import SectionHeader from "@/components/SectionHeader";
 import SkeletonList from "@/components/SkeletonList";
 import { ROUTE_PATHS } from "@/config/routes";
 import { useNavigation } from "@/hooks/useNavigate";
-import { useRewards } from "@/hooks/useRewards";
+import { useInvites, useRewards } from "@/hooks/useRewards";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { RewardCard } from "@/services/rewards.service";
@@ -57,6 +57,7 @@ const byUrgency = (a: RewardCard, b: RewardCard) =>
 export default function RewardsView() {
   const { navigate } = useNavigation();
   const { data, isError, isFetching, refetch } = useRewards();
+  const { data: invites } = useInvites();
   const openCard = useOpenCard();
   const cards = [...(data?.items ?? [])].sort(byUrgency);
 
@@ -72,7 +73,7 @@ export default function RewardsView() {
       return (
         <EmptyState
           icon={Gift}
-          message="No scratch cards yet. Your first top-up and first recharge can each win you one."
+          message="No scratch cards yet. While an offer is running, your first top-up and first recharge can each win you one."
           action={
             <Button variant="outline" onClick={() => navigate(ROUTE_PATHS.SERVICES)}>
               See services
@@ -122,7 +123,7 @@ export default function RewardsView() {
         <Card className="flex flex-wrap items-center gap-3 p-4">
           <UserPlus size={24} aria-hidden="true" className="shrink-0 text-primary" />
           <p className="min-w-0 flex-1 basis-40 text-sm font-medium text-on-surface">
-            Invite friends and earn when they start paying with OnePe.
+            {invites?.rewardPaise ? "Invite friends and earn when they start paying with OnePe." : "Share OnePe with your friends."}
           </p>
           <Button variant="outline" size="sm" onClick={() => navigate(ROUTE_PATHS.INVITE)}>
             Invite

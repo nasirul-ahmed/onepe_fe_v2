@@ -5,8 +5,7 @@ import { ROUTE_PATHS } from "@/config/routes";
 import { useAppServices } from "@/hooks/useAppServices";
 import { useNavigation } from "@/hooks/useNavigate";
 import { findService } from "@/lib/appServices";
-import { billSteps } from "@/modules/bills/steps";
-import { RECHARGE_STEPS } from "@/modules/recharge/steps";
+import { orderPath } from "@/modules/orders/orderPath";
 import type { TransactionItem } from "@/types/transaction";
 import HistoryListItem from "./HistoryListItem";
 import ServiceIcon from "./ServiceIcon";
@@ -14,9 +13,7 @@ import ServiceIcon from "./ServiceIcon";
 /** Where more about a transaction is shown. Top-ups have no page. */
 function getDetailsPath({ provider, reference, metadata }: TransactionItem): string | undefined {
   if (provider === "REWARD") return metadata?.trigger === "INVITE" ? ROUTE_PATHS.INVITE : ROUTE_PATHS.REWARDS;
-  if (!reference) return undefined;
-  if (metadata?.serviceType === "MOBILE_RECHARGE") return RECHARGE_STEPS.status(reference);
-  if (typeof metadata?.serviceSlug === "string") return billSteps(metadata.serviceSlug).status(reference);
+  return reference ? orderPath(reference, metadata?.serviceType, metadata?.serviceSlug) : undefined;
 }
 
 interface TransactionRowProps {

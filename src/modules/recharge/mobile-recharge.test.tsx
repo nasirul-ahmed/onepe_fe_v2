@@ -12,7 +12,7 @@ const INITIATE = "POST /services/mobile-recharge/initiate";
 const PLAN = { id: "p1", amount: 399, validity: "56 Days", data: "2GB/day", description: "" };
 const PRICE_CHANGED = { status: 409, body: { code: 10006, message: "New price", currentAmount: 419 } };
 const ORDER = { body: { orderId: "SO_1" } };
-const proceedButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Proceed to Recharge" });
+const proceedButton = () => screen.getByRole<HTMLButtonElement>("button", { name: /^Pay ₹/ });
 
 beforeEach(() => {
   useRechargeAttemptStore.setState({ attempt: "idle", request: null });

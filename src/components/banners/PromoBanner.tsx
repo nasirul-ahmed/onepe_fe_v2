@@ -39,7 +39,7 @@ export default function PromoBanner({ title, subtitle, imageUrl, action }: Promo
             className="absolute inset-0 size-full object-cover"
           />
           {/* Any picture can be uploaded. Behind the text the shade stays dark enough for white text, even on white. */}
-          <span className="absolute inset-0 bg-linear-to-r from-black/80 via-black/60 via-75% to-black/10" />
+          <span className="absolute inset-0 bg-linear-to-r from-black/60 via-black/40 via-75% to-black/10" />
         </>
       )}
       <span className="relative line-clamp-2 max-w-[75%] break-words text-lg font-bold sm:text-xl">{title}</span>
